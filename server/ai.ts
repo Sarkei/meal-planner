@@ -666,6 +666,75 @@ export async function planWeekForUser(
     let reused = 0;
     let reuseIndex = 0;
     const positions = new Map<number, number>();
+
+    /*
+     * Bevor die KI ein Rezept erfindet: bei Chefkoch nachsehen.
+     *
+     * Tims Vorgabe: „die KI soll nichts schätzen, sondern alles mit echten
+     * Daten belegen." Für ganze Gerichte gibt es bei Chefkoch geprüfte
+     * Nährwerte. Deshalb wird pro Gericht zuerst dort gesucht; nur wenn nichts
+     * Brauchbares kommt, schreibt die KI das Rezept selbst.
+     *
+     * Die importierten Rezepte landen als normale Zeilen mit
+     * source='chefkoch' in `recipes` — Einkaufsliste und Portionen rechnen
+     * damit wie mit jedem anderen Rezept.
+     */
+    const chefkochProbieren = async (titel: string): Promise<string | null> => {
+      try {
+        const { sucheRezepte, ladeRezept } = await import('./chefkoch');
+        const treffer = await sucheRezepte(titel, 3);
+        /*
+         * Nur übernehmen, wenn der Titel wirklich passt — sonst landet bei
+         * „Currywurst" irgendein „Currywurst-Auflauf".
+         */
+        const normal = (s: string) => s.toLowerCase().replace(/[^a-zäöüß]+/g, ' ').trim();
+        const gesucht = normal(titel);
+        const passend = treffer.find((t) => {
+          const k = normal(t.titel);
+          return k === gesucht || k.includes(gesucht) || gesucht.includes(k);
+        });
+        if (!passend) return null;
+        const voll = await ladeRezept(passend.id);
+        if (!voll || voll.zutaten.length === 0) return null;
+
+        const vorhanden = await pool.query<{ id: string }>(
+          `SELECT id FROM recipes WHERE source = 'chefkoch' AND lower(title) = lower($1)
+             AND household_id = $2 LIMIT 1`,
+          [voll.titel, body.householdId],
+        );
+        if (vorhanden.rowCount) return vorhanden.rows[0].id;
+
+        const nahr: Record<string, number> = {};
+        if (voll.kcalPortion != null) nahr.kcal = Math.round(voll.kcalPortion);
+        if (voll.proteinPortion != null) nahr.protein = Math.round(voll.proteinPortion * 10) / 10;
+        if (voll.carbsPortion != null) nahr.carbs = Math.round(voll.carbsPortion * 10) / 10;
+        if (voll.fettPortion != null) nahr.fat = Math.round(voll.fettPortion * 10) / 10;
+
+        const neu = await pool.query<{ id: string }>(
+          `INSERT INTO recipes (household_id, owner_id, title, description, servings,
+                                prep_minutes, total_minutes, tags, source,
+                                ingredients, steps, nutrition)
+           VALUES ($1,$2,$3,$4,$5,$6,$6,$7,'chefkoch',$8::jsonb,$9::jsonb,$10::jsonb)
+           RETURNING id`,
+          [
+            body.householdId,
+            userId,
+            voll.titel,
+            voll.beschreibung || `Aus Chefkoch übernommen (${voll.url}).`,
+            voll.portionen,
+            voll.arbeitszeitMin,
+            [...new Set([...voll.tags, 'Chefkoch'])].slice(0, 10),
+            JSON.stringify(voll.zutaten),
+            JSON.stringify(voll.schritte),
+            JSON.stringify(nahr),
+          ],
+        );
+        return neu.rows[0].id;
+      } catch {
+        /* Chefkoch nicht erreichbar — dann schreibt die KI das Rezept. */
+        return null;
+      }
+    };
     for (const day of plan.days) {
       if (!allowedDays.includes(day.dayIndex)) continue;
       const dayMeals = day.meals ?? [];
@@ -682,6 +751,24 @@ export async function planWeekForUser(
             `INSERT INTO plan_entries (plan_id, day_index, slot, position, recipe_id, servings)
              VALUES ($1,$2,$3,$4,$5,$6)`,
             [planId, day.dayIndex, meal.slot, nextPos, pick.id, servings],
+          );
+          reused += 1;
+          continue;
+        }
+
+        /*
+         * Zuerst bei Chefkoch nachsehen: echte Nährwerte statt KI-Erfindung.
+         * Klappt das, wird das importierte Rezept eingeplant und die KI muss
+         * für dieses Gericht nichts mehr schreiben.
+         */
+        const ausChefkoch = await chefkochProbieren(String(meal.recipe?.title ?? '').trim());
+        if (ausChefkoch) {
+          const nextPos = positions.get(day.dayIndex) ?? 0;
+          positions.set(day.dayIndex, nextPos + 1);
+          await pool.query(
+            `INSERT INTO plan_entries (plan_id, day_index, slot, position, recipe_id, servings)
+             VALUES ($1,$2,$3,$4,$5,$6)`,
+            [planId, day.dayIndex, meal.slot, nextPos, ausChefkoch, servings],
           );
           reused += 1;
           continue;

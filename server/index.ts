@@ -11,6 +11,7 @@ import { attachUserFromToken, authRouter } from './auth';
 import { requireAuth } from './guards';
 import { householdsRouter } from './households';
 import { recipesRouter } from './recipes';
+import { chefkochRouter } from './chefkochRoutes';
 import { plansRouter } from './plans';
 import { aiRouter, resolveProvider } from './ai';
 import { shoppingRouter } from './shopping';
@@ -83,6 +84,7 @@ app.use(
 
 app.use('/api/households', requireAuth, householdsRouter);
 app.use('/api/recipes', requireAuth, recipesRouter);
+app.use('/api/chefkoch', requireAuth, chefkochRouter);
 app.use('/api/plans', requireAuth, plansRouter);
 app.use('/api/ai', requireAuth, aiRouter);
 app.use('/api/chat', requireAuth, chatRouter);

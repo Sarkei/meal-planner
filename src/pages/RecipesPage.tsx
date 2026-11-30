@@ -21,6 +21,7 @@ import { api } from '../lib/api';
 import { BarcodeScanner } from '../components/BarcodeScanner';
 import { navigate } from '../App';
 import { RecipeCard } from '../components/RecipeCard';
+import ChefkochSuche from '../components/ChefkochSuche';
 import { Modal } from '../components/Modal';
 import {
   buildRecipeQuery,
@@ -31,7 +32,7 @@ import {
   type UserSettings,
 } from '../lib/types';
 
-type Tab = 'all' | 'favorites' | 'mine';
+type Tab = 'all' | 'favorites' | 'mine' | 'chefkoch';
 const PAGE_SIZE = 24;
 
 const SORTS: { id: NonNullable<RecipeQuery['sort']>; label: string }[] = [
@@ -212,6 +213,7 @@ export function RecipesPage() {
           { id: 'all' as Tab, label: 'Alle', icon: BookOpen },
           { id: 'favorites' as Tab, label: 'Favoriten', icon: Heart },
           { id: 'mine' as Tab, label: 'Meine', icon: UserRound },
+          { id: 'chefkoch' as Tab, label: 'Chefkoch', icon: Search },
         ].map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -476,7 +478,12 @@ export function RecipesPage() {
 
       {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm font-medium text-danger">{error}</p>}
 
-      {loading ? (
+      {tab === 'chefkoch' ? (
+        /* Chefkoch: eigene Suche statt der eigenen Sammlung. */
+        <div className="card p-4 sm:p-5">
+          <ChefkochSuche onUebernommen={() => void load()} />
+        </div>
+      ) : loading ? (
         <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/50">
           <Loader2 className="h-4 w-4 animate-spin" /> Rezepte werden geladen …
         </div>
