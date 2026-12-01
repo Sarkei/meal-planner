@@ -501,61 +501,49 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                               </div>
                             </div>
 
-                            {/* Unter der Zeile: Tag + Aktionen, nur mobil */}
-                            <div className="mt-1.5 flex items-center gap-1.5 pl-6 sm:hidden">
+                            {/*
+                             * Mobil unter dem Namen: erst der Tag (Tageszeit), dann
+                             * zwei gleich hohe Knöpfe über die volle Breite —
+                             * „Tauschen" links, „Entfernen" rechts.
+                             *
+                             * Die Hoch/Runter-Pfeile sind hier weg: Auf dem Handy
+                             * standen sie zwischen Tag und Papierkorb und machten die
+                             * Reihe eng, ohne dass man sie ohne Erklärung verstand.
+                             * Sortiert wird weiter per Ziehen (Desktop) — und die
+                             * Reihenfolge innerhalb eines Tages ist auf dem Handy
+                             * selten das Thema.
+                             */}
+                            <div className="mt-1.5 space-y-1.5 pl-6 sm:hidden">
                               {(() => {
                                 const slotLabel =
                                   SLOTS.find((x) => x.id === String(entry.slot ?? ''))?.label ?? null;
                                 return slotLabel ? (
-                                  <span className="shrink-0 rounded-full bg-leaf-soft px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-leaf">
+                                  <span className="inline-block rounded-full bg-leaf-soft px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-leaf">
                                     {slotLabel}
                                   </span>
                                 ) : null;
                               })()}
-                              <button
-                                className={`flex h-8 shrink-0 items-center gap-1 rounded-lg border border-ink/10 px-2 text-[11px] font-semibold transition ${
-                                  swapSource?.id === entry.id
-                                    ? 'border-leaf bg-leaf-soft text-leaf'
-                                    : 'text-ink/55 hover:border-leaf/40 hover:text-leaf'
-                                }`}
-                                onClick={() => onSwapClick(entry)}
-                                aria-label={`${entry.title} tauschen`}
-                              >
-                                <ArrowLeftRight className="h-3.5 w-3.5" /> Tauschen
-                              </button>
-                              <div className="flex h-8 shrink-0 items-center rounded-lg border border-ink/10 px-0.5">
+                              <div className="flex gap-1.5">
                                 <button
-                                  className="rounded p-1 text-ink/45 disabled:opacity-20"
-                                  onClick={() => nudge(entry, -1)}
-                                  disabled={index === 0}
-                                  aria-label="Nach oben"
+                                  className={`flex h-9 flex-[3] items-center justify-center gap-1.5 rounded-lg border text-[11.5px] font-semibold transition ${
+                                    swapSource?.id === entry.id
+                                      ? 'border-leaf bg-leaf-soft text-leaf'
+                                      : 'border-ink/10 text-ink/60 hover:border-leaf/40 hover:text-leaf'
+                                  }`}
+                                  onClick={() => onSwapClick(entry)}
+                                  aria-label={`${entry.title} tauschen`}
                                 >
-                                  <ChevronUp className="h-4 w-4" />
+                                  <ArrowLeftRight className="h-3.5 w-3.5" /> Tauschen
                                 </button>
                                 <button
-                                  className="rounded p-1 text-ink/45 disabled:opacity-20"
-                                  onClick={() => nudge(entry, 1)}
-                                  disabled={index === entries.length - 1}
-                                  aria-label="Nach unten"
+                                  className="flex h-9 flex-[2] items-center justify-center gap-1.5 rounded-lg border border-ink/10 text-[11.5px] font-semibold text-ink/60 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
+                                  onClick={() => void removeEntry(entry)}
+                                  disabled={busy}
+                                  aria-label="Aus dem Tag entfernen"
                                 >
-                                  <ChevronDown className="h-4 w-4" />
+                                  <Trash2 className="h-3.5 w-3.5" /> Entfernen
                                 </button>
                               </div>
-                              {/*
-                               * „Entfernen" nur als Papierkorb-Symbol: mit Text war die
-                               * Reihe 40 px zu breit und die Schaltfläche rutschte allein
-                               * in eine vierte Zeile. Das aria-label nennt die Aktion
-                               * weiterhin vollständig.
-                               */}
-                              <button
-                                className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink/10 text-ink/50 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
-                                onClick={() => void removeEntry(entry)}
-                                disabled={busy}
-                                aria-label="Aus dem Tag entfernen"
-                                title="Aus dem Tag entfernen"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
                             </div>
                           </div>
                         </li>
