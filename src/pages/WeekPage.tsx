@@ -29,6 +29,9 @@ type DropTarget = { dayIndex: number; index: number } | null;
 export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
   const { activeHousehold, settings } = useAuth();
   const [weekStart, setWeekStart] = useState(() => initialWeek ?? mondayOf(new Date()));
+  /** Montag der laufenden Woche — Bezugspunkt für die Markierung „diese Woche". */
+  const aktuelleWoche = useMemo(() => mondayOf(new Date()), []);
+  const istAktuelleWoche = weekStart === aktuelleWoche;
   const [plan, setPlan] = useState<WeekPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -213,17 +216,34 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
       <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="label !mb-0">Woche · {activeHousehold.name}</p>
-          <div className="mt-1 flex items-center gap-1">
+          <div className="mt-1 flex flex-wrap items-center gap-1">
             <button className="rounded-lg p-1.5 hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Vorherige Woche">
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="font-display text-lg font-bold">{formatWeekLabel(weekStart)}</span>
+            {/*
+             * Aktuelle Woche hervorheben: grüne Pille statt nackter Schrift, dazu
+             * „Diese Woche" als Text. In einer Liste von fünf Wochen sah man sonst
+             * nicht, wo man gerade steht.
+             */}
+            <span
+              className={`rounded-full px-3 py-1 font-display text-lg font-bold ${
+                istAktuelleWoche ? 'bg-leaf-soft text-leaf ring-1 ring-leaf/35' : ''
+              }`}
+            >
+              {formatWeekLabel(weekStart)}
+            </span>
             <button className="rounded-lg p-1.5 hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Nächste Woche">
               <ChevronRight className="h-4 w-4" />
             </button>
-            <button className="btn btn-ghost btn-sm text-[11px]" onClick={() => setWeekStart(mondayOf(new Date()))}>
-              Heute
-            </button>
+            {istAktuelleWoche ? (
+              <span className="ml-1 rounded-full bg-leaf px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-on-accent">
+                diese Woche
+              </span>
+            ) : (
+              <button className="btn btn-ghost btn-sm ml-1 text-[11px]" onClick={() => setWeekStart(mondayOf(new Date()))}>
+                Zur aktuellen Woche
+              </button>
+            )}
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -285,7 +305,14 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
             return (
               <section
                 key={day}
-                className={`card p-4 transition ${isDropDay ? 'ring-2 ring-leaf/40' : ''}`}
+                /*
+                 * Heute bekommt eine eigene Kante und eine Fläche, die sich vom
+                 * Kartenweiß abhebt — vorher war es nur das Wort „heute" neben
+                 * dem Datum, zwischen sieben gleich aussehenden Tagen kaum zu finden.
+                 */
+                className={`card p-4 transition ${
+                  isToday ? 'border-leaf/45 bg-leaf-soft/25 ring-1 ring-leaf/20' : ''
+                } ${isDropDay ? 'ring-2 ring-leaf/40' : ''}`}
                 onDragOver={(e) => {
                   if (!dragRef.current) return;
                   e.preventDefault();
@@ -304,10 +331,14 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                 }}
               >
                 <header className="mb-2 flex items-center justify-between gap-2">
-                  <div className="flex items-baseline gap-2">
-                    <h2 className="font-display text-base font-bold">{day}</h2>
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <h2 className={`font-display text-base font-bold ${isToday ? 'text-leaf' : ''}`}>{day}</h2>
                     <span className="text-[11px] text-ink/40">{formatDayMonth(addDays(weekStart, dayIndex))}</span>
-                    {isToday && <span className="chip">heute</span>}
+                    {isToday && (
+                      <span className="rounded-full bg-leaf px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-on-accent">
+                        heute
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     {kcalPerDay[dayIndex] > 0 && (
@@ -376,89 +407,153 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                               e.stopPropagation();
                               handleDrop(dayIndex, dropTarget?.index ?? index);
                             }}
-                            className={`group flex items-center gap-2 rounded-xl border border-ink/10 bg-surface px-2 py-2 transition ${
+                            className={`group rounded-xl border border-ink/10 bg-surface px-2 py-2 transition ${
                               isDragging ? 'opacity-40' : 'hover:border-leaf/40'
                             }`}
                           >
-                            <span className="cursor-grab text-ink/25 active:cursor-grabbing" title="Ziehen zum Sortieren">
-                              <GripVertical className="h-4 w-4" />
-                            </span>
+                            {/*
+                             * Aufbau: mobil zwei Zeilen, ab `sm` eine.
+                             *
+                             * Vorher stand alles nebeneinander — Name, Tauschen,
+                             * Pfeile, Abend-Tag und „Entfernen". Auf einem Handy
+                             * blieben dem Namen dadurch ~90 px, der Rest wurde
+                             * abgeschnitten („Rinderhac…"). Jetzt bekommt der Name
+                             * die volle Breite und darf auf zwei Zeilen umbrechen;
+                             * Tag und Knöpfe stehen darunter.
+                             */}
+                            <div className="flex items-start gap-2">
+                              <span className="mt-0.5 cursor-grab text-ink/25 active:cursor-grabbing" title="Ziehen zum Sortieren">
+                                <GripVertical className="h-4 w-4" />
+                              </span>
 
-                            <div className="min-w-0 flex-1">
-                              {entry.recipeId ? (
+                              <div className="min-w-0 flex-1">
+                                {entry.recipeId ? (
+                                  <button
+                                    className="block w-full text-left text-sm font-semibold leading-snug hover:text-leaf line-clamp-2 sm:truncate"
+                                    onClick={() => window.location.assign(`#/recipe/${entry.recipeId}?from=week&week=${weekStart}`)}
+                                    title={entry.title}
+                                  >
+                                    {entry.title}
+                                  </button>
+                                ) : (
+                                  <p className="text-sm font-semibold leading-snug line-clamp-2 sm:truncate">{entry.title}</p>
+                                )}
+                                <p className="mt-0.5 text-[11px] text-ink/45">
+                                  {[
+                                    entry.prepMinutes ? `${entry.prepMinutes} min` : '',
+                                    entry.servings ? `${entry.servings} Port.` : '',
+                                    entry.nutrition?.kcal ? `${Math.round(Number(entry.nutrition.kcal))} kcal` : '',
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' · ') || 'ohne Angaben'}
+                                </p>
+                              </div>
+
+                              {/* Ab `sm` bleiben die Bedienelemente rechts in der Zeile */}
+                              <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
+                                {(() => {
+                                  const slotLabel =
+                                    SLOTS.find((x) => x.id === String(entry.slot ?? ''))?.label ?? null;
+                                  return slotLabel ? (
+                                    <span className="shrink-0 rounded-full bg-leaf-soft px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-leaf">
+                                      {slotLabel}
+                                    </span>
+                                  ) : null;
+                                })()}
                                 <button
-                                  className="block max-w-full truncate text-left text-sm font-semibold hover:text-leaf"
-                                  onClick={() => window.location.assign(`#/recipe/${entry.recipeId}?from=week&week=${weekStart}`)}
+                                  className={`rounded p-1 transition ${
+                                    swapSource?.id === entry.id
+                                      ? 'bg-leaf-soft text-leaf ring-1 ring-leaf'
+                                      : swapSource
+                                        ? 'text-ink/45 hover:text-leaf'
+                                        : 'text-ink/30 hover:text-leaf'
+                                  }`}
+                                  onClick={() => onSwapClick(entry)}
+                                  aria-label={`${entry.title} tauschen`}
+                                  title="Mit einem anderen Gericht tauschen: hier tippen, dann das Ziel wählen"
                                 >
-                                  {entry.title}
+                                  <ArrowLeftRight className="h-3.5 w-3.5" />
                                 </button>
-                              ) : (
-                                <p className="truncate text-sm font-semibold">{entry.title}</p>
-                              )}
-                              <p className="mt-0.5 text-[11px] text-ink/45">
-                                {[
-                                  entry.prepMinutes ? `${entry.prepMinutes} min` : '',
-                                  entry.servings ? `${entry.servings} Port.` : '',
-                                  entry.nutrition?.kcal ? `${Math.round(Number(entry.nutrition.kcal))} kcal` : '',
-                                ]
-                                  .filter(Boolean)
-                                  .join(' · ') || 'ohne Angaben'}
-                              </p>
+                                <div className="flex flex-col gap-0.5">
+                                  <button
+                                    className="rounded p-0.5 text-ink/35 disabled:opacity-20"
+                                    onClick={() => nudge(entry, -1)}
+                                    disabled={index === 0}
+                                    aria-label="Nach oben"
+                                  >
+                                    <ChevronUp className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    className="rounded p-0.5 text-ink/35 disabled:opacity-20"
+                                    onClick={() => nudge(entry, 1)}
+                                    disabled={index === entries.length - 1}
+                                    aria-label="Nach unten"
+                                  >
+                                    <ChevronDown className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                                <button
+                                  className="flex items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-ink/55 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
+                                  onClick={() => void removeEntry(entry)}
+                                  disabled={busy}
+                                  aria-label="Aus dem Tag entfernen"
+                                  title="Aus dem Tag entfernen"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                  <span className="text-[11px] font-semibold">Entfernen</span>
+                                </button>
+                              </div>
                             </div>
 
-                            <button
-                              className={`rounded p-1 transition ${
-                                swapSource?.id === entry.id
-                                  ? 'bg-leaf-soft text-leaf ring-1 ring-leaf'
-                                  : swapSource
-                                    ? 'text-ink/45 hover:text-leaf'
-                                    : 'text-ink/30 hover:text-leaf'
-                              }`}
-                              onClick={() => onSwapClick(entry)}
-                              aria-label={`${entry.title} tauschen`}
-                              title="Mit einem anderen Gericht tauschen: hier tippen, dann das Ziel wählen"
-                            >
-                              <ArrowLeftRight className="h-3.5 w-3.5" />
-                            </button>
-                            <div className="flex flex-col gap-0.5 sm:hidden">
+                            {/* Unter der Zeile: Tag + Aktionen, nur mobil */}
+                            <div className="mt-1.5 flex items-center gap-1.5 pl-6 sm:hidden">
+                              {(() => {
+                                const slotLabel =
+                                  SLOTS.find((x) => x.id === String(entry.slot ?? ''))?.label ?? null;
+                                return slotLabel ? (
+                                  <span className="shrink-0 rounded-full bg-leaf-soft px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-leaf">
+                                    {slotLabel}
+                                  </span>
+                                ) : null;
+                              })()}
                               <button
-                                className="rounded p-0.5 text-ink/35 disabled:opacity-20"
-                                onClick={() => nudge(entry, -1)}
-                                disabled={index === 0}
-                                aria-label="Nach oben"
+                                className={`flex items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-[11px] font-semibold transition ${
+                                  swapSource?.id === entry.id
+                                    ? 'border-leaf bg-leaf-soft text-leaf'
+                                    : 'text-ink/55 hover:border-leaf/40 hover:text-leaf'
+                                }`}
+                                onClick={() => onSwapClick(entry)}
+                                aria-label={`${entry.title} tauschen`}
                               >
-                                <ChevronUp className="h-3.5 w-3.5" />
+                                <ArrowLeftRight className="h-3.5 w-3.5" /> Tauschen
                               </button>
+                              <div className="flex items-center gap-1 rounded-lg border border-ink/10 px-1 py-0.5">
+                                <button
+                                  className="rounded p-1 text-ink/45 disabled:opacity-20"
+                                  onClick={() => nudge(entry, -1)}
+                                  disabled={index === 0}
+                                  aria-label="Nach oben"
+                                >
+                                  <ChevronUp className="h-4 w-4" />
+                                </button>
+                                <button
+                                  className="rounded p-1 text-ink/45 disabled:opacity-20"
+                                  onClick={() => nudge(entry, 1)}
+                                  disabled={index === entries.length - 1}
+                                  aria-label="Nach unten"
+                                >
+                                  <ChevronDown className="h-4 w-4" />
+                                </button>
+                              </div>
                               <button
-                                className="rounded p-0.5 text-ink/35 disabled:opacity-20"
-                                onClick={() => nudge(entry, 1)}
-                                disabled={index === entries.length - 1}
-                                aria-label="Nach unten"
+                                className="ml-auto flex items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-[11px] font-semibold text-ink/55 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
+                                onClick={() => void removeEntry(entry)}
+                                disabled={busy}
+                                aria-label="Aus dem Tag entfernen"
                               >
-                                <ChevronDown className="h-3.5 w-3.5" />
+                                <Trash2 className="h-3.5 w-3.5" /> Entfernen
                               </button>
                             </div>
-
-                            {/* Mahlzeit-Kennzeichnung rechts neben Tauschen und Entfernen */}
-                            {(() => {
-                              const slotLabel =
-                                SLOTS.find((s) => s.id === String(entry.slot ?? ''))?.label ?? null;
-                              return slotLabel ? (
-                                <span className="shrink-0 rounded-full bg-leaf-soft px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-leaf">
-                                  {slotLabel}
-                                </span>
-                              ) : null;
-                            })()}
-                            <button
-                              className="flex items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-ink/55 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
-                              onClick={() => void removeEntry(entry)}
-                              disabled={busy}
-                              aria-label="Aus dem Tag entfernen"
-                              title="Aus dem Tag entfernen"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                              <span className="text-[11px] font-semibold">Entfernen</span>
-                            </button>
                           </div>
                         </li>
                       );

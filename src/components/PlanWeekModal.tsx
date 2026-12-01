@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Loader2, Sparkles, X } from 'lucide-react';
-import { api, formatWeekLabel, toYmd } from '../lib/api';
+import { addDays, api, formatDayMonth, formatWeekLabel, mondayOf, toYmd } from '../lib/api';
 import { WEEKDAYS, type HouseholdPreferences, type WeekPlan } from '../lib/types';
 
 /**
@@ -99,26 +99,52 @@ export function PlanWeekModal({
   };
 
   const inhalt = (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-6" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/50 p-0 sm:flex sm:items-center sm:justify-center sm:p-6"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title ?? 'Woche planen'}
+    >
+      {/*
+       * Großes Popup statt eines halbhohen Sheets: vorher `max-w-md` und ohne
+       * feste Höhe — auf dem Handy war der Dialog ein schmaler Streifen von
+       * unten, das Textfeld für die Besonderheiten lag unter dem Rand. Jetzt
+       * füllt er den Bildschirm (mobil fast voll, Desktop breit und hoch),
+       * Inhalt scrollt innen, Wunschfeld bekommt eine echte Größe.
+       */}
       <div
-        className="w-full max-w-md space-y-4 rounded-t-2xl border border-ink/10 bg-surface p-5 sm:rounded-2xl"
+        className="flex min-h-[100dvh] w-full flex-col border border-ink/10 bg-surface sm:min-h-0 sm:max-h-[92vh] sm:max-w-3xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3">
-          <div>
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-ink/10 px-5 py-4">
+          <div className="min-w-0">
             <p className="label !mb-0">{title ?? 'Woche planen'}</p>
             <p className="mt-1 text-xs text-ink/50">
               {subtitle ?? 'Gilt nur für diesen Lauf — die Vorgaben im Haushalt bleiben unverändert.'}
             </p>
           </div>
-          <button className="rounded-lg p-1.5 text-ink/40 hover:bg-ink/5" onClick={onClose} aria-label="Schließen">
-            <X className="h-4 w-4" />
+          <button className="shrink-0 rounded-lg p-2 text-ink/40 hover:bg-ink/5" onClick={onClose} aria-label="Schließen">
+            <X className="h-5 w-5" />
           </button>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
+        {/* Für welche Woche geplant wird — immer sichtbar, auch wenn sie feststeht */}
+        <div className="rounded-xl border border-leaf/30 bg-leaf-soft/40 px-3 py-2.5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-leaf">Geplant wird für</p>
+          <p className="mt-0.5 font-display text-base font-bold text-ink">
+            {formatWeekLabel(weekStart)}
+            {weekStart === mondayOf(new Date()) && <span className="ml-2 text-[11px] font-semibold text-leaf">diese Woche</span>}
+          </p>
+          <p className="text-[11px] text-ink/50">
+            {formatDayMonth(weekStart)} – {formatDayMonth(addDays(weekStart, 6))}
+          </p>
         </div>
 
         {!fixedWeekStart && (
         <div>
-          <label className="label">Woche</label>
+          <label className="label">Woche wählen</label>
           <select className="input" value={weekStartWeek} onChange={(e) => setWeekStartWeek(e.target.value)}>
             {weeks.map((week, index) => (
               <option key={week} value={week}>
@@ -174,7 +200,26 @@ export function PlanWeekModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        {/* Besonderheiten zuerst und über die volle Breite — dort steht das meiste */}
+        <div>
+          <label className="label" htmlFor="plan-wuensche">
+            Besonderheiten für diese Woche
+          </label>
+          <textarea
+            id="plan-wuensche"
+            className="input min-h-[120px] w-full resize-y text-[13px] leading-relaxed"
+            placeholder="z. B. mehr Fisch, schnell unter der Woche, kein Schweinefleisch, am Wochenende etwas Aufwendigeres"
+            value={wuensche}
+            onChange={(e) => setWuensche(e.target.value)}
+            maxLength={400}
+          />
+          <p className="mt-1 flex items-center justify-between text-[10.5px] text-ink/40">
+            <span>Gilt nur für diesen Lauf, deine Haushalts-Vorgaben bleiben unverändert.</span>
+            <span className="tabular-nums">{wuensche.length}/400</span>
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="label">Portionen</label>
             <input
@@ -184,19 +229,6 @@ export function PlanWeekModal({
               className="input"
               value={servings}
               onChange={(e) => setServings(Number(e.target.value) || 1)}
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="plan-wuensche">
-              Besondere Wünsche für diese Woche
-            </label>
-            <textarea
-              id="plan-wuensche"
-              className="input min-h-[72px] w-full resize-y"
-              placeholder="z. B. mehr Fisch, schnell unter der Woche, kein Schweinefleisch"
-              value={wuensche}
-              onChange={(e) => setWuensche(e.target.value)}
-              maxLength={400}
             />
           </div>
           <div>
@@ -223,11 +255,15 @@ export function PlanWeekModal({
         </div>
 
         {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-xs font-semibold text-danger">{error}</p>}
+        </div>
 
-        <button className="btn btn-primary w-full" onClick={() => void submit()} disabled={busy}>
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          {busy ? 'Wird geplant …' : (fixedWeekStart ? 'Neu planen' : 'Woche planen')}
-        </button>
+        {/* Aktion bleibt unten stehen, damit sie beim Scrollen nicht verschwindet */}
+        <div className="shrink-0 border-t border-ink/10 px-5 py-3">
+          <button className="btn btn-primary w-full" onClick={() => void submit()} disabled={busy}>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {busy ? 'Wird geplant …' : (fixedWeekStart ? 'Neu planen' : 'Woche planen')}
+          </button>
+        </div>
       </div>
     </div>
   );
