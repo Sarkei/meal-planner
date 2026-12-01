@@ -567,59 +567,52 @@ body {
 }
 .btn-outline:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
-/* ---- Assistent-Chat: Farben wie im Fitness-Tracker-Coach-Chat --------------
-   Beide Blasen sind dunkel; der Unterschied kommt über die Stufe, nicht über
-   Helligkeit. Werte vom Coach-Chat übernommen (dort auf Kontrast geprüft:
-   Abstand der Blasen 2,6:1, weiße Schrift 14,7:1, Uhrzeit 5,7:1). */
+/* ---- Assistent-Chat: Farben aus der App-Palette ----------------------------
+   Vorher standen hier feste Grünwerte aus dem Fitness-Tracker (#0b2e1f,
+   #24744f) — im Mealplanner (Safran) sah der Chat dadurch aus wie eine
+   fremde App. Jetzt kommen alle Werte aus `design/farben.css`:
 
-.chat-bubble-coach,
-.chat-input-box {
-  background: #0b2e1f;
-  color: #ffffff;
+   - Assistentenblase: `--surface-2` + `--ink` — die ruhige Fläche, die auch
+     die Karten nutzen, mit voller Textfarbe (Kontrast im Darkmode ~12:1).
+   - Eigene Blase: `--accent` + `--on-accent` — die Marke der App. Der
+     Kontrast ist in der Palette je App geprüft; im Darkmode Safran auf
+     dunklem Grund, im Lightmode gedecktes Safran mit weißer Schrift.
+   - Eingabefeld: `--surface` mit `--line`-Kante, also wie ein normales Feld
+     der App, nicht als dunkler Fremdkörper.
+
+   Damit folgt der Chat automatisch jeder Farbänderung über `kit/paletten.json`. */
+
+.chat-bubble-coach {
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
 .chat-bubble-me {
-  background: #24744f;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
-/* Eingabefeld minimal heller als der Coach-Ton, mit Kante. */
+/* Eingabefeld wie ein normales Feld der App. */
 .chat-input-box {
-  background: #11402c;
-  border: 1px solid #2a6a4d;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
 }
 
 .chat-input-box textarea {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .chat-input-box textarea::placeholder {
-  color: rgb(255 255 255 / 0.7);
+  color: var(--placeholder);
 }
 
-/* Uhrzeit braucht auf dem helleren Eigen-Ton volle Deckkraft (WCAG AA). */
+/* Uhrzeit: auf der eigenen Blase folgt sie der Textfarbe der Marke. */
 .chat-time {
-  color: rgb(255 255 255 / 0.8);
+  color: var(--muted);
 }
 
 .chat-time-me {
-  color: rgb(255 255 255 / 0.92);
-}
-
-/* Im hellen Theme dieselbe Logik, nur kräftigere Töne. */
-html[data-theme='light'] .chat-bubble-coach,
-html[data-theme='light'] .chat-input-box {
-  background: #1f6b4a;
-  color: #ffffff;
-}
-
-html[data-theme='light'] .chat-input-box {
-  border-color: #2f8c62;
-}
-
-html[data-theme='light'] .chat-bubble-me {
-  background: #2f8c62;
-  color: #ffffff;
+  color: color-mix(in srgb, var(--on-accent) 78%, transparent);
 }
 
 /* ------------------------------------------------------------ Login / Auth */

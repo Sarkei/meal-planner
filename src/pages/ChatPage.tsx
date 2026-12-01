@@ -313,7 +313,7 @@ export function ChatPage() {
                       <ChatText text={m.content} />
                     )}
                     {(m.actions?.length ?? 0) > 0 && (
-                      <div className={`space-y-1 border-t pt-2 ${eigen ? 'border-white/30' : 'border-ink/10'}`}>
+                      <div className={`space-y-1 border-t pt-2 ${eigen ? 'border-current/25' : 'border-ink/10'}`}>
                         {m.actions?.map((a, i) => (
                           <p
                             key={`${a.tool}-${i}`}
@@ -387,12 +387,12 @@ export function ChatPage() {
           enterKeyHint="send"
           autoComplete="off"
           placeholder="Frag den Assistenten …"
-          className="max-h-32 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-3 text-[12px] text-white placeholder:text-white/60 outline-none"
+          className="max-h-32 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-3 text-[12px] text-ink placeholder:text-ink/40 outline-none"
         />
         <button
           type="submit"
           disabled={busy || !draft.trim()}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 disabled:opacity-40"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] transition hover:bg-[var(--accent-hover)] disabled:opacity-40"
           aria-label="Senden"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUpIcon />}
