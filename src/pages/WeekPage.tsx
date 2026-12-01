@@ -221,25 +221,28 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
               <ChevronLeft className="h-4 w-4" />
             </button>
             {/*
-             * Aktuelle Woche hervorheben: grüne Pille statt nackter Schrift, dazu
-             * „Diese Woche" als Text. In einer Liste von fünf Wochen sah man sonst
-             * nicht, wo man gerade steht.
+             * Markierung der laufenden Woche: genau EIN Zeichen, nicht zwei.
+             *
+             * Zuerst war es eine grüne Fläche um das Datum UND eine zweite Pille
+             * „DIESE WOCHE" darunter — zwei Hervorhebungen für dieselbe Aussage,
+             * das wirkte voll. Jetzt: Datum normal, ein kleiner Punkt davor und
+             * „diese Woche" in gedeckter Schrift daneben.
              */}
-            <span
-              className={`rounded-full px-3 py-1 font-display text-lg font-bold ${
-                istAktuelleWoche ? 'bg-leaf-soft text-leaf ring-1 ring-leaf/35' : ''
-              }`}
-            >
-              {formatWeekLabel(weekStart)}
+            <span className="flex items-center gap-1.5">
+              {istAktuelleWoche && <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden />}
+              <span className={`font-display text-lg font-bold ${istAktuelleWoche ? 'text-leaf' : ''}`}>
+                {formatWeekLabel(weekStart)}
+              </span>
+              {istAktuelleWoche && (
+                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink/40">
+                  diese Woche
+                </span>
+              )}
             </span>
             <button className="rounded-lg p-1.5 hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Nächste Woche">
               <ChevronRight className="h-4 w-4" />
             </button>
-            {istAktuelleWoche ? (
-              <span className="ml-1 rounded-full bg-leaf px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-on-accent">
-                diese Woche
-              </span>
-            ) : (
+            {!istAktuelleWoche && (
               <button className="btn btn-ghost btn-sm ml-1 text-[11px]" onClick={() => setWeekStart(mondayOf(new Date()))}>
                 Zur aktuellen Woche
               </button>
