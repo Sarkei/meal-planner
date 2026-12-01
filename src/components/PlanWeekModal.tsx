@@ -114,7 +114,7 @@ export function PlanWeekModal({
        * Inhalt scrollt innen, Wunschfeld bekommt eine echte Größe.
        */}
       <div
-        className="flex min-h-[100dvh] w-full flex-col border border-ink/10 bg-surface sm:min-h-0 sm:max-h-[92vh] sm:max-w-3xl sm:rounded-2xl"
+        className="flex h-[100dvh] w-full flex-col border border-ink/10 bg-surface sm:h-auto sm:min-h-0 sm:max-h-[92vh] sm:max-w-3xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-ink/10 px-5 py-4">
