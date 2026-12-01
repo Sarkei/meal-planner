@@ -506,7 +506,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                             </div>
 
                             {/* Unter der Zeile: Tag + Aktionen, nur mobil */}
-                            <div className="mt-1.5 flex items-center gap-1.5 pl-6 sm:hidden">
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-6 sm:hidden">
                               {(() => {
                                 const slotLabel =
                                   SLOTS.find((x) => x.id === String(entry.slot ?? ''))?.label ?? null;
@@ -517,7 +517,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                                 ) : null;
                               })()}
                               <button
-                                className={`flex items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-[11px] font-semibold transition ${
+                                className={`flex shrink-0 items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-[11px] font-semibold transition ${
                                   swapSource?.id === entry.id
                                     ? 'border-leaf bg-leaf-soft text-leaf'
                                     : 'text-ink/55 hover:border-leaf/40 hover:text-leaf'
@@ -527,7 +527,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                               >
                                 <ArrowLeftRight className="h-3.5 w-3.5" /> Tauschen
                               </button>
-                              <div className="flex items-center gap-1 rounded-lg border border-ink/10 px-1 py-0.5">
+                              <div className="flex shrink-0 items-center gap-1 rounded-lg border border-ink/10 px-1 py-0.5">
                                 <button
                                   className="rounded p-1 text-ink/45 disabled:opacity-20"
                                   onClick={() => nudge(entry, -1)}
@@ -546,7 +546,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                                 </button>
                               </div>
                               <button
-                                className="ml-auto flex items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-[11px] font-semibold text-ink/55 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
+                                className="ml-auto flex shrink-0 items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-[11px] font-semibold text-ink/55 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
                                 onClick={() => void removeEntry(entry)}
                                 disabled={busy}
                                 aria-label="Aus dem Tag entfernen"
