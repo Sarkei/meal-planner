@@ -221,23 +221,16 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
               <ChevronLeft className="h-4 w-4" />
             </button>
             {/*
-             * Markierung der laufenden Woche: genau EIN Zeichen, nicht zwei.
+             * Markierung der laufenden Woche: nur die Farbe des Datums.
              *
-             * Zuerst war es eine grüne Fläche um das Datum UND eine zweite Pille
-             * „DIESE WOCHE" darunter — zwei Hervorhebungen für dieselbe Aussage,
-             * das wirkte voll. Jetzt: Datum normal, ein kleiner Punkt davor und
-             * „diese Woche" in gedeckter Schrift daneben.
+             * Vorher gab es zusätzlich einen Punkt davor und den Text „diese
+             * Woche" daneben — beides war doppelt zur Farbe und machte die Zeile
+             * voll. Tim will ausschließlich die farbliche Hervorhebung.
              */}
-            <span className="flex items-center gap-1.5">
-              {istAktuelleWoche && <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden />}
-              <span className={`font-display text-lg font-bold ${istAktuelleWoche ? 'text-leaf' : ''}`}>
-                {formatWeekLabel(weekStart)}
-              </span>
-              {istAktuelleWoche && (
-                <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink/40">
-                  diese Woche
-                </span>
-              )}
+            <span
+              className={`font-display text-lg font-bold ${istAktuelleWoche ? 'text-leaf' : ''}`}
+            >
+              {formatWeekLabel(weekStart)}
             </span>
             <button className="rounded-lg p-1.5 hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Nächste Woche">
               <ChevronRight className="h-4 w-4" />
