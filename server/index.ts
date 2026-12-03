@@ -17,7 +17,6 @@ import { aiRouter, resolveProvider } from './ai';
 import { shoppingRouter } from './shopping';
 import { foodRouter } from './food';
 import { eventsRouter } from './events';
-import { pushoverRouter } from './pushover-route';
 import { pushRouter } from './push-route';
 import { benachrichtigungsRouter } from './benachrichtigungen';
 
@@ -53,21 +52,8 @@ app.use('/api/connect', connectRouter);
 app.use('/api/events', eventsRouter);
 // Alles ab hier nur mit gültigem Token — die Routen selbst prüfen zusätzlich Haushaltsrechte.
 /*
- * Pushover: Zugang hinterlegen, testen, trennen.
- * Werte bleiben serverseitig — GET liefert nur „verbunden".
- */
-app.use(
-  '/api/integrations/pushover',
-  attachUserFromToken,
-  pushoverRouter(pool as never, (req) => (req as { userId?: number }).userId ?? null, {
-    titel: 'Meal Planner',
-    text: 'Wenn du das siehst, funktionieren deine Benachrichtigungen.',
-  }),
-);
-
-/*
  * Web Push: Gerät anmelden, abmelden, testen.
- * Läuft parallel zu Pushover.
+ * Einziger Benachrichtigungsweg — kein Drittanbieter dazwischen.
  */
 app.use(
   '/api/push',
