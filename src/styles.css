@@ -829,17 +829,337 @@ body {
  * auf mindestens 40px, ohne das Aussehen zu verändern.
  */
 @media (max-width: 639px) {
-  .auth-seite button,
-  .auth-seite a,
-  .auth-seite [role='button'] {
+  .anmeldung button,
+  .anmeldung a,
+  .anmeldung [role='button'] {
     min-height: 40px;
     display: inline-flex;
     align-items: center;
   }
 
   /* Reine Textlinks dürfen flacher bleiben, brauchen aber Polster */
-  .auth-seite a:not([class*='rounded']) {
+  .anmeldung a:not([class*='rounded']) {
     min-height: 36px;
     padding-block: 6px;
   }
+}
+
+
+/* ==========================================================================
+   ANMELDUNG — Markenfläche mit Formularkarte.
+   Farben nur als Tokens: die Safran-Palette kommt aus design/farben.css.
+   ========================================================================== */
+
+.anmeldung {
+  min-height: 100dvh;
+  background:
+    radial-gradient(85% 60% at 12% 0%, var(--accent-soft) 0%, transparent 62%),
+    var(--bg);
+  color: var(--ink);
+}
+
+.anmeldung__inhalt {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 20px 16px 32px;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: 24px;
+}
+
+@media (min-width: 1024px) {
+  .anmeldung__inhalt {
+    grid-template-columns: minmax(0, 1fr) minmax(370px, 430px);
+    align-items: center;
+    gap: clamp(36px, 5vw, 76px);
+    padding: 56px 32px;
+    min-height: 100dvh;
+  }
+}
+
+/* --- Markenfläche -------------------------------------------------------- */
+
+.marken-flaeche {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .marken-flaeche { gap: 22px; }
+}
+
+.marken-flaeche__kopf { display: flex; align-items: center; gap: 11px; }
+
+.marken-flaeche__zeichen {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.marken-flaeche__wortmarke { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.marken-flaeche__name { font-family: var(--font-serif); font-size: 17px; color: var(--ink); }
+.marken-flaeche__unter {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.marken-flaeche__claim {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(26px, 5.2vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.marken-flaeche__punkte {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.marken-flaeche__punkte li { display: flex; gap: 9px; }
+.marken-flaeche__punkte li::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.marken-flaeche__fuss { margin: 0; font-size: 11.5px; color: var(--muted); }
+
+/* Wochenvorschau: sieben Felder, gefüllt/leer */
+.wochen-vorschau {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 10px 12px 12px;
+  max-width: 380px;
+}
+
+.wochen-vorschau__kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wochen-vorschau__pill {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  letter-spacing: 0.04em;
+}
+
+.wochen-vorschau__tage { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.wochen-vorschau__tag { display: grid; gap: 5px; justify-items: center; }
+.wochen-vorschau__label { font-size: 10.5px; color: var(--muted); }
+
+.wochen-vorschau__feld {
+  width: 100%;
+  max-width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.wochen-vorschau__feld--leer {
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+}
+
+/* Mobil: nur Kopf und Claim, damit das Formular sofort sichtbar ist */
+@media (max-width: 1023px) {
+  .marken-flaeche__punkte,
+  .wochen-vorschau,
+  .marken-flaeche__fuss { display: none; }
+  .marken-flaeche { gap: 10px; }
+}
+
+/* --- Formularkarte ------------------------------------------------------ */
+
+.anmeldung__karte {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 640px) { .anmeldung__karte { padding: 26px; } }
+
+.auth-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.auth-tab {
+  min-height: 40px;
+  border: 0;
+  border-radius: calc(var(--radius) - 4px);
+  padding: 0 12px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 130ms ease, color 130ms ease;
+}
+.auth-tab:hover { color: var(--ink); }
+.auth-tab[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-zurueck {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-bottom: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.auth-zurueck:hover { color: var(--accent); }
+
+.auth-form { display: grid; gap: 14px; }
+
+.auth-form__kopf { display: grid; gap: 4px; margin-bottom: 2px; }
+.auth-form__titel {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 21px;
+  color: var(--ink);
+}
+.auth-form__unter { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+.auth-feld { position: relative; }
+.auth-feld .input { padding-right: 46px; width: 100%; min-height: 44px; font-size: 16px; }
+
+.auth-feld__auge {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  z-index: 1;
+}
+.auth-feld__auge:hover { color: var(--accent); background: var(--surface-2); }
+
+.auth-fehler {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  background: var(--danger-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.auth-fehler svg { flex: 0 0 auto; margin-top: 1px; color: var(--danger); }
+
+.auth-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.auth-info--link { display: grid; gap: 4px; }
+.auth-info--link p { margin: 0; font-weight: 600; }
+.auth-info--link a { font-size: 12px; word-break: break-all; color: var(--accent-ink); }
+
+.auth-knopf { width: 100%; height: 46px; font-size: 14px; }
+
+.auth-form__fuss { display: flex; align-items: center; }
+
+.auth-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.auth-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+.auth-hinweis {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-tab, .auth-feld__auge, .auth-link, .auth-zurueck { transition: none; }
 }
