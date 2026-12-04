@@ -148,7 +148,7 @@ export function ShoppingPage() {
     return (
       <div className="card p-6">
         <p className="font-display text-lg font-bold">Noch kein Haushalt</p>
-        <p className="mt-1 text-sm text-ink/55">
+        <p className="mt-1 text-sm text-ink/70">
           Die Einkaufsliste gehört zu einem Haushalt. Leg einen an oder tritt bei — dann füllt sie sich automatisch aus
           dem Wochenplan.
         </p>
@@ -165,14 +165,14 @@ export function ShoppingPage() {
         <div>
           <p className="label !mb-0">Einkaufsliste · {activeHousehold.name}</p>
           <div className="mt-1 flex items-center gap-1">
-            <button className="rounded-lg p-1.5 hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Vorherige Woche">
+            <button className="grid h-11 w-11 place-items-center rounded-lg hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Vorherige Woche">
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="font-display text-lg font-bold">{formatWeekLabel(weekStart)}</span>
-            <button className="rounded-lg p-1.5 hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Nächste Woche">
+            <button className="grid h-11 w-11 place-items-center rounded-lg hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Nächste Woche">
               <ChevronRight className="h-4 w-4" />
             </button>
-            <button className="btn btn-ghost btn-sm text-[11px]" onClick={() => setWeekStart(mondayOf(new Date()))}>
+            <button className="btn btn-ghost text-[12px] min-h-[44px]" onClick={() => setWeekStart(mondayOf(new Date()))}>
               Diese Woche
             </button>
           </div>
@@ -183,7 +183,7 @@ export function ShoppingPage() {
               <p className="font-display text-lg font-bold leading-none">
                 {formatEuro(list.estimatedOpen)}
               </p>
-              <p className="mt-0.5 text-[11px] text-ink/45">
+              <p className="mt-0.5 text-[11.5px] text-ink/70">
                 {list.openCount} offen · {list.totalCount} gesamt
                 {list.unpricedCount > 0 ? ` · ${list.unpricedCount} ohne Preis` : ''}
               </p>
@@ -211,21 +211,21 @@ export function ShoppingPage() {
           {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Hinzufügen
         </button>
       </div>
-      <p className="-mt-2 text-[11px] text-ink/45">
+      <p className="-mt-2 text-[11.5px] text-ink/70">
         Die KI sortiert neue Artikel selbst ein (Obst & Gemüse, Milchprodukte, Vorrat, Gewürze, Haushalt …).
       </p>
 
       {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm font-medium text-danger">{error}</p>}
 
       {loading ? (
-        <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/50">
+        <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/70">
           <Loader2 className="h-4 w-4 animate-spin" /> Liste wird geladen …
         </div>
       ) : grouped.length === 0 ? (
         <div className="card p-10 text-center">
           <ShoppingBasket className="mx-auto h-8 w-8 text-ink/25" />
           <p className="mt-2 font-display text-lg font-bold">Liste ist leer</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-ink/55">
+          <p className="mx-auto mt-1 max-w-sm text-sm text-ink/70">
             Plane Mahlzeiten in der Woche — die Zutaten erscheinen automatisch hier. Oben kannst du jederzeit etwas
             ergänzen.
           </p>
@@ -239,34 +239,43 @@ export function ShoppingPage() {
               <div className="mb-2 flex items-center gap-3">
                 <span className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <h2 className="flex-1 font-display text-sm font-bold">{group.label}</h2>
-                <span className="text-sm font-semibold text-ink/45">Summe:</span>
-                <span className="w-14 shrink-0 text-right text-[11px] font-semibold tabular-nums text-ink/45">
+                <span className="text-sm font-semibold text-ink/70">Summe:</span>
+                <span className="w-14 shrink-0 text-right text-[11.5px] font-semibold tabular-nums text-ink/70">
                   {group.sum > 0 ? formatEuro(group.sum) : '—'}
                 </span>
               </div>
               <ul className="divide-y divide-ink/5">
                 {group.items.map((item) => (
                   <li key={item.id}>
-                    <div className="flex items-center gap-3 py-2">
+                    <div className="flex min-h-[52px] items-center gap-3 py-2">
+                      {/* Ganze Zeile abhakbar: ein 20px-Kaestchen trifft man im Laden nicht. */}
                       <button
                         onClick={() => void toggle(item)}
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-                          item.checked ? 'border-leaf bg-leaf text-on-accent' : 'border-ink/25'
-                        }`}
-                        aria-label={item.checked ? 'Als offen markieren' : 'Als erledigt markieren'}
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                        aria-pressed={item.checked}
+                        aria-label={`${item.name} ${item.checked ? 'als offen markieren' : 'abhaken'}`}
                       >
-                        {item.checked ? '✓' : ''}
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-[13px] ${
+                            item.checked ? 'border-leaf bg-leaf text-on-accent' : 'border-ink/35'
+                          }`}
+                        >
+                          {item.checked ? '✓' : ''}
+                        </span>
+                        <span className={`min-w-0 flex-1 text-sm ${item.checked ? 'text-ink/55 line-through' : ''}`}>
+                          {item.name}
+                          {item.source === 'manual' && (
+                            <span className="ml-2 text-[10px] font-semibold text-leaf">manuell</span>
+                          )}
+                        </span>
+                        <span className="shrink-0 text-right text-[12.5px] font-semibold text-ink/80">
+                          {item.amount != null ? `${formatAmount(item.amount)} ` : ''}
+                          {item.unit}
+                        </span>
                       </button>
-                      <span className={`flex-1 text-sm ${item.checked ? 'text-ink/35 line-through' : ''}`}>
-                        {item.name}
-                        {item.source === 'manual' && <span className="ml-2 text-[10px] font-semibold text-leaf">manuell</span>}
-                      </span>
-                      <span className="text-sm font-semibold text-ink/60">
-                        {item.amount != null ? `${formatAmount(item.amount)} ` : ''}
-                        {item.unit}
-                      </span>
                       <span
-                        className="w-14 shrink-0 text-right text-[11px] tabular-nums text-ink/40"
+                        className="w-14 shrink-0 text-right text-[11.5px] tabular-nums text-ink/70"
                         title={
                           item.priceNote
                             ? `Kein Preis: ${item.priceNote}`
@@ -279,7 +288,7 @@ export function ShoppingPage() {
                       </span>
                       {item.source === 'manual' && (
                         <button
-                          className="rounded-lg p-1 text-ink/25 hover:bg-danger-soft hover:text-clay"
+                          className="grid h-11 w-9 shrink-0 place-items-center rounded-lg text-ink/45 transition hover:bg-danger-soft hover:text-clay"
                           onClick={() => void removeItem(item)}
                           aria-label="Artikel entfernen"
                         >

@@ -217,7 +217,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
         <div>
           <p className="label !mb-0">Woche · {activeHousehold.name}</p>
           <div className="mt-1 flex flex-wrap items-center gap-1">
-            <button className="rounded-lg p-1.5 hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Vorherige Woche">
+            <button className="grid h-11 w-11 place-items-center rounded-lg hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Vorherige Woche">
               <ChevronLeft className="h-4 w-4" />
             </button>
             {/*
@@ -232,7 +232,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
             >
               {formatWeekLabel(weekStart)}
             </span>
-            <button className="rounded-lg p-1.5 hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Nächste Woche">
+            <button className="grid h-11 w-11 place-items-center rounded-lg hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Nächste Woche">
               <ChevronRight className="h-4 w-4" />
             </button>
             {!istAktuelleWoche && (
@@ -328,8 +328,8 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
               >
                 <header className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                    <h2 className={`font-display text-base font-bold ${isToday ? 'text-leaf' : ''}`}>{day}</h2>
-                    <span className="text-[11px] text-ink/40">{formatDayMonth(addDays(weekStart, dayIndex))}</span>
+                    <h2 className={`font-display text-base font-bold ${isToday ? 'text-leaf-strong' : ''}`}>{day}</h2>
+                    <span className="text-[11.5px] text-ink/70">{formatDayMonth(addDays(weekStart, dayIndex))}</span>
                     {isToday && (
                       <span className="rounded-full bg-leaf px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-on-accent">
                         heute
@@ -341,7 +341,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                       <span className="text-[11px] font-semibold text-ink/45">≈ {Math.round(kcalPerDay[dayIndex])} kcal</span>
                     )}
                     <button
-                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-ink/15 text-ink/55 transition hover:border-leaf hover:text-leaf disabled:opacity-40"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/15 text-ink/60 transition hover:border-leaf hover:text-leaf disabled:opacity-40"
                       onClick={() => setReplanDay(dayIndex)}
                       disabled={busy}
                       aria-label={`${day} neu planen`}
@@ -350,7 +350,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                       <RefreshCw className="h-3.5 w-3.5" />
                     </button>
                     <button
-                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-ink/15 text-leaf transition hover:border-leaf hover:bg-leaf-soft"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/15 text-leaf-strong transition hover:border-leaf hover:bg-leaf-soft"
                       onClick={() => setPickerDay(dayIndex)}
                       aria-label={`Rezept zu ${day} hinzufügen`}
                       title={`Rezept zu ${day} hinzufügen`}
@@ -364,10 +364,13 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                   <button
                     onClick={() => setPickerDay(dayIndex)}
                     className={`flex w-full items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-4 text-xs font-semibold transition ${
-                      isDropDay ? 'border-leaf bg-leaf-soft/40 text-leaf' : 'border-ink/15 text-ink/40 hover:border-leaf/40 hover:text-leaf'
+                      isDropDay ? 'border-leaf bg-leaf-soft/40 text-leaf-strong' : 'border-ink/25 text-ink/70 hover:border-leaf/50 hover:text-leaf-strong'
                     }`}
                   >
-                    <UtensilsCrossed className="h-4 w-4" /> Noch nichts geplant — hierher ziehen oder antippen
+                    <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">Rezept zu {day} hinzufügen</span>
+                    <span aria-hidden="true" className="hidden sm:inline">Noch nichts geplant</span>
+                    <span aria-hidden="true" className="sm:hidden">Hinzufügen</span>
                   </button>
                 ) : (
                   <ul className="space-y-2">
@@ -555,7 +558,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
               </section>
             );
           })}
-          <p className="pb-2 text-center text-[11px] text-ink/40">
+          <p className="pb-2 text-center text-[11.5px] text-ink/55">
             Rezepte lassen sich mit der Maus in der Tageskarte sortieren und in andere Tage ziehen — auf dem Handy mit den Pfeilen.
           </p>
         </div>
@@ -696,7 +699,7 @@ function DayPicker({
 
   return (
     <Modal title={`${WEEKDAYS[dayIndex]} — Rezept hinzufügen`} subtitle="Aus der Sammlung, als Freitext oder neu von der KI" onClose={onClose} wide>
-      <div className="mb-4 flex gap-1 rounded-xl bg-ink/5 p-1 text-sm font-semibold">
+      <div className="mb-4 flex gap-1 rounded-xl bg-ink/5 p-1 text-sm font-semibold" role="tablist" aria-label="Quelle des Rezepts">
         {[
           { id: 'recipe' as const, label: 'Sammlung' },
           { id: 'text' as const, label: 'Freitext' },
@@ -704,8 +707,18 @@ function DayPicker({
         ].map((t) => (
           <button
             key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
-            className={`flex-1 rounded-lg py-1.5 transition ${tab === t.id ? 'bg-surface shadow-sm' : 'text-ink/55'}`}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+              event.preventDefault();
+              const ids = ['recipe', 'text', 'ai'] as const;
+              const i = ids.indexOf(tab);
+              setTab(ids[(i + (event.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]);
+            }}
+            className={`min-h-[44px] flex-1 rounded-lg transition ${tab === t.id ? 'bg-surface text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
           >
             {t.label}
           </button>
@@ -717,7 +730,7 @@ function DayPicker({
           <input className="input" placeholder="Rezept suchen …" value={query} onChange={(e) => setQuery(e.target.value)} />
           <div className="max-h-[45vh] space-y-2 overflow-y-auto">
             {recipes.length === 0 && (
-              <p className="flex items-center gap-2 p-4 text-sm text-ink/50">
+              <p className="flex items-center gap-2 p-4 text-sm text-ink/70">
                 <UtensilsCrossed className="h-4 w-4" /> Keine Rezepte gefunden — leg im Tab „Rezepte" eines an.
               </p>
             )}
@@ -726,11 +739,11 @@ function DayPicker({
                 key={r.id}
                 onClick={() => void run(() => add({ recipeId: r.id }))}
                 disabled={busy}
-                className="flex w-full items-center justify-between rounded-xl border border-ink/10 px-3 py-2 text-left hover:border-leaf/40 hover:bg-leaf-soft/30"
+                className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl border border-ink/10 px-3 py-2.5 text-left transition hover:border-leaf/40 hover:bg-leaf-soft/30"
               >
                 <span>
                   <span className="block text-sm font-semibold">{r.title}</span>
-                  <span className="text-[11px] text-ink/50">
+                  <span className="text-[11.5px] text-ink/70">
                     {[r.prepMinutes ? `${r.prepMinutes} min` : '', `${r.servings} Portionen`, r.nutrition?.kcal ? `${Math.round(r.nutrition.kcal)} kcal` : '']
                       .filter(Boolean)
                       .join(' · ')}

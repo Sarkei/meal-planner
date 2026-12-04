@@ -58,6 +58,7 @@
   --color-ink: var(--ink);
   --color-leaf: var(--accent);
   --color-leaf-soft: var(--accent-soft);
+  --color-leaf-strong: var(--accent-ink);
   --color-amber: var(--warn);
   --color-clay: var(--danger);
   --font-display: var(--font-serif);
