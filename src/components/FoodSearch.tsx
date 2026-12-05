@@ -75,7 +75,7 @@ export function FoodSearch({ onPick }: { onPick: (hit: FoodHit, grams: number) =
     <div className="mb-2 rounded-xl border border-line/60 bg-surface/60 p-2">
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-ink/35" />
+          <Search className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-ink/65" />
           <input
             className="input !pl-8"
             value={query}
@@ -83,12 +83,12 @@ export function FoodSearch({ onPick }: { onPick: (hit: FoodHit, grams: number) =
             placeholder="Zutat in der Lebensmittel-Datenbank suchen …"
           />
         </div>
-        {loading && <Loader2 className="h-4 w-4 animate-spin text-ink/40" />}
+        {loading && <Loader2 className="h-4 w-4 animate-spin text-ink/60" />}
       </div>
 
       <div className="mt-2 flex items-center gap-2">
         <div className="relative flex-1">
-          <ScanBarcode className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-ink/35" />
+          <ScanBarcode className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-ink/65" />
           <input
             className="input !pl-8"
             value={barcode}
@@ -109,12 +109,12 @@ export function FoodSearch({ onPick }: { onPick: (hit: FoodHit, grams: number) =
         </button>
       </div>
 
-      {message && <p className="mt-1 text-[11px] text-ink/50">{message}</p>}
+      {message && <p className="mt-1 text-[11px] text-ink/60">{message}</p>}
 
       {scanned && (
         <div className="mt-2 rounded-lg border border-sage/40 bg-sage/10 p-2">
           <p className="text-[12px] font-semibold">{scanned.name}</p>
-          <p className="text-[11px] text-ink/55">
+          <p className="text-[11px] text-ink/65">
             {scanned.brand || 'ohne Marke'} · {scanned.kcal ?? '—'} kcal / 100 g
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -125,7 +125,7 @@ export function FoodSearch({ onPick }: { onPick: (hit: FoodHit, grams: number) =
               onChange={(e) => setGrams(Math.max(1, Number(e.target.value) || 1))}
               className="input !w-24 text-center"
             />
-            <span className="text-[12px] text-ink/55">g</span>
+            <span className="text-[12px] text-ink/65">g</span>
             <button
               type="button"
               className="btn btn-primary btn-sm text-[12px]"
@@ -161,9 +161,9 @@ export function FoodSearch({ onPick }: { onPick: (hit: FoodHit, grams: number) =
               >
                 <span className="truncate">
                   {hit.name}
-                  {hit.brand ? <span className="text-ink/45"> · {hit.brand}</span> : null}
+                  {hit.brand ? <span className="text-ink/65"> · {hit.brand}</span> : null}
                 </span>
-                <span className="shrink-0 text-[11px] text-ink/45">
+                <span className="shrink-0 text-[11px] text-ink/65">
                   {hit.kcal != null ? `${hit.kcal} kcal` : '—'} / {hit.perQuantity}
                 </span>
               </button>

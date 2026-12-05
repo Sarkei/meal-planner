@@ -128,7 +128,7 @@ export function ConnectCard() {
       )}
 
       {laedt ? (
-        <p className="flex items-center gap-2 text-sm text-ink/50">
+        <p className="flex items-center gap-2 text-sm text-ink/60">
           <Loader2 className="h-4 w-4 animate-spin" /> Wird geladen …
         </p>
       ) : code ? (
@@ -159,7 +159,7 @@ export function ConnectCard() {
               <Trash2 className="h-3.5 w-3.5" /> Widerrufen
             </button>
           </div>
-          <p className="text-[11px] text-ink/50">
+          <p className="text-[11px] text-ink/60">
             {zuletzt
               ? `Zuletzt gelesen: ${new Date(zuletzt).toLocaleString('de-DE')}`
               : 'Noch nicht abgerufen.'}

@@ -44,7 +44,7 @@ function ChipGroup({ label, hint, options, selected, emptyLabel, onToggle, onCle
   return (
     <div>
       <label className="label">{label}</label>
-      {hint && <p className="mb-2 text-xs text-ink/50">{hint}</p>}
+      {hint && <p className="mb-2 text-xs text-ink/60">{hint}</p>}
       <div className="flex flex-wrap gap-2">
         <button
           onClick={onClear}
@@ -178,7 +178,7 @@ export function HouseholdPage() {
       <div className="space-y-4">
         <div className="card p-5">
           <h2 className="font-display text-xl font-bold">Willkommen, {user?.displayName.split(' ')[0]}</h2>
-          <p className="mt-1 text-sm text-ink/55">
+          <p className="mt-1 text-sm text-ink/65">
             Du bist noch in keinem Haushalt. Ein Haushalt ist die gemeinsame Küche: Wochenpläne, Einkaufsliste und
             Mitglieder hängen daran. Rezepte in der Sammlung funktionieren auch ohne.
           </p>
@@ -192,7 +192,7 @@ export function HouseholdPage() {
               <Plus className="h-4 w-4 text-leaf" />
               <p className="font-display text-base font-bold">Haushalt erstellen</p>
             </div>
-            <p className="text-xs text-ink/55">Für dich allein oder als Startpunkt für Familie und Mitbewohner.</p>
+            <p className="text-xs text-ink/65">Für dich allein oder als Startpunkt für Familie und Mitbewohner.</p>
             <input
               className="input"
               value={newName}
@@ -212,7 +212,7 @@ export function HouseholdPage() {
               <UserPlus className="h-4 w-4 text-leaf" />
               <p className="font-display text-base font-bold">Haushalt beitreten</p>
             </div>
-            <p className="text-xs text-ink/55">Du hast einen Einladungscode bekommen? Dann hier eintragen.</p>
+            <p className="text-xs text-ink/65">Du hast einen Einladungscode bekommen? Dann hier eintragen.</p>
             <input
               className="input tracking-[0.2em] uppercase"
               value={joinCode}
@@ -234,7 +234,7 @@ export function HouseholdPage() {
 
   if (!activeHousehold) {
     return (
-      <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/50">
+      <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/60">
         <Loader2 className="h-4 w-4 animate-spin" /> Haushalt wird geladen …
       </div>
     );
@@ -319,7 +319,7 @@ export function HouseholdPage() {
           <div>
             <p className="label !mb-0">Aktiver Haushalt</p>
             <h2 className="font-display text-xl font-bold">{activeHousehold.name}</h2>
-            <p className="mt-1 text-xs text-ink/50">
+            <p className="mt-1 text-xs text-ink/60">
               {activeHousehold.memberCount} {activeHousehold.memberCount === 1 ? 'Person' : 'Personen'} · du bist{' '}
               {isOwner ? 'Besitzer' : 'Mitglied'}
             </p>
@@ -339,7 +339,7 @@ export function HouseholdPage() {
             </div>
           </div>
         </div>
-        <p className="mt-3 text-xs text-ink/55">
+        <p className="mt-3 text-xs text-ink/65">
           Wer diesen Code hat, kann dem Haushalt beitreten und sieht ab dann die Wochenpläne dieses Haushalts.
         </p>
       </div>
@@ -350,7 +350,7 @@ export function HouseholdPage() {
       <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="label !mb-0">Wochenplan</p>
-          <p className="text-xs text-ink/55">
+          <p className="text-xs text-ink/65">
             Tage, Mahlzeiten, Portionen und Modus für eine Woche wählen. Was du hier einträgst, gilt nur
             für diesen Plan — die Vorgaben darunter bleiben unverändert.
           </p>
@@ -377,7 +377,7 @@ export function HouseholdPage() {
           }
         >
           <div className="flex items-start justify-between gap-3">
-            <p className="text-xs text-ink/50">
+            <p className="text-xs text-ink/60">
               Gilt für alle Mitglieder: Wochenplan, KI-Vorschläge und als Filter-Vorlage in der Rezeptsammlung.
             </p>
             {prefsSaved && (
@@ -389,7 +389,7 @@ export function HouseholdPage() {
 
           {/* 1. Wochenplan — bestimmt, was und wie viel geplant wird */}
           <div className="space-y-3 rounded-xl border border-ink/10 p-3">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink/45">Wochenplan</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-ink/65">Wochenplan</p>
 
             <div>
               <span className="label !mb-1">An welchen Tagen?</span>
@@ -404,7 +404,7 @@ export function HouseholdPage() {
                         void savePrefs({ planDays: next.length ? next : [index] });
                       }}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                        active ? 'border-leaf bg-leaf text-on-accent' : 'border-ink/15 text-ink/55 hover:border-leaf/40'
+                        active ? 'border-leaf bg-leaf text-on-accent' : 'border-ink/15 text-ink/65 hover:border-leaf/40'
                       }`}
                     >
                       {day.slice(0, 2)}
@@ -432,7 +432,7 @@ export function HouseholdPage() {
                         void savePrefs({ planSlots: next.length ? next : [slot.id] });
                       }}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                        active ? 'border-leaf bg-leaf text-on-accent' : 'border-ink/15 text-ink/55 hover:border-leaf/40'
+                        active ? 'border-leaf bg-leaf text-on-accent' : 'border-ink/15 text-ink/65 hover:border-leaf/40'
                       }`}
                     >
                       {slot.label}
@@ -465,14 +465,14 @@ export function HouseholdPage() {
                 Freitags die Folgewoche vorbauen
               </label>
             </div>
-            <p className="text-[11px] text-ink/45">
+            <p className="text-[11px] text-ink/65">
               Danach richtet sich jeder erzeugte Plan — auch der, den die App freitags automatisch vorbaut.
             </p>
           </div>
 
           {/* 2. Ernährung */}
           <div className="space-y-3 rounded-xl border border-ink/10 p-3">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink/45">Ernährung</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-ink/65">Ernährung</p>
             <ChipGroup
               label="Ernährungsform"
               options={DIET_OPTIONS}
@@ -503,7 +503,7 @@ export function HouseholdPage() {
             />
             <div>
               <label className="label">Lebensmittel, die niemand mag</label>
-              <p className="mb-2 text-xs text-ink/50">Einzeln eintragen, Enter hängt an.</p>
+              <p className="mb-2 text-xs text-ink/60">Einzeln eintragen, Enter hängt an.</p>
               <TagListInput
                 value={prefs.dislikes}
                 onChange={(dislikes) => void savePrefs({ dislikes })}
@@ -514,7 +514,7 @@ export function HouseholdPage() {
 
           {/* 3. Küche und Geräte */}
           <div className="space-y-3 rounded-xl border border-ink/10 p-3">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-ink/45">Küche & Geräte</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-ink/65">Küche & Geräte</p>
             <ChipGroup
               label="Präferierte Küche"
               options={CUISINE_OPTIONS}
@@ -567,7 +567,7 @@ export function HouseholdPage() {
           <p className="label !mb-0">Mitglieder</p>
         </div>
         {loading ? (
-          <p className="flex items-center gap-2 text-sm text-ink/50">
+          <p className="flex items-center gap-2 text-sm text-ink/60">
             <Loader2 className="h-4 w-4 animate-spin" /> Wird geladen …
           </p>
         ) : (
@@ -577,15 +577,15 @@ export function HouseholdPage() {
                 <div>
                   <p className="text-sm font-semibold">
                     {m.displayName}
-                    {m.userId === user?.id && <span className="ml-2 text-[11px] font-medium text-ink/40">(du)</span>}
+                    {m.userId === user?.id && <span className="ml-2 text-[11px] font-medium text-ink/60">(du)</span>}
                   </p>
-                  <p className="text-[11px] text-ink/45">{m.email}</p>
+                  <p className="text-[11px] text-ink/65">{m.email}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="chip">{m.role === 'owner' ? 'Besitzer' : 'Mitglied'}</span>
                   {isOwner && m.role !== 'owner' && (
                     <button
-                      className="rounded-lg p-1.5 text-ink/35 hover:bg-danger-soft hover:text-clay"
+                      className="rounded-lg p-1.5 text-ink/65 hover:bg-danger-soft hover:text-clay"
                       onClick={() => entfernenBestaetigen(m)}
                       aria-label="Mitglied entfernen"
                     >

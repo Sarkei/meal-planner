@@ -101,7 +101,7 @@ export function ProfilePage() {
       <div className="card flex items-center justify-between p-5">
         <div>
           <p className="text-sm font-semibold">Abmelden</p>
-          <p className="text-xs text-ink/50">Beendet die Sitzung auf diesem Gerät.</p>
+          <p className="text-xs text-ink/60">Beendet die Sitzung auf diesem Gerät.</p>
         </div>
         <button className="btn btn-ghost" onClick={logout}>
           <LogOut className="h-4 w-4" /> Abmelden
@@ -111,7 +111,7 @@ export function ProfilePage() {
       <div className="card space-y-3 p-5">
         <div>
           <p className="text-sm font-semibold text-clay">Konto löschen</p>
-          <p className="text-xs text-ink/50">
+          <p className="text-xs text-ink/60">
             Entfernt Konto, eigene Haushalte, Rezepte und Pläne. Haushalte, in denen weitere Personen
             sind, musst du vorher verlassen oder übergeben.
           </p>

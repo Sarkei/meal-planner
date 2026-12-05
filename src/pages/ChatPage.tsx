@@ -230,9 +230,9 @@ export function ChatPage() {
       {/* Kopfzeile: Zweck des Chats und Verlauf löschen */}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/45">Assistent</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/65">Assistent</p>
           <h1 className="mt-0.5 text-[22px] leading-tight text-ink">Küchen-Chat</h1>
-          <p className="mt-1 text-xs text-ink/55">
+          <p className="mt-1 text-xs text-ink/65">
             Frag nach Rezepten, ändere Wochenplan und Vorgaben — er kennt deine Einstellungen
             {activeHousehold ? ` und den Haushalt ${activeHousehold.name}` : ''}.
           </p>
@@ -251,7 +251,7 @@ export function ChatPage() {
       {/* Nachrichten liegen direkt auf dem Hintergrund — keine äußere Box */}
       <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-1">
         {laedt && (
-          <p className="flex items-center justify-center gap-2 py-6 text-sm text-ink/50">
+          <p className="flex items-center justify-center gap-2 py-6 text-sm text-ink/60">
             <Loader2 className="h-4 w-4 animate-spin" /> Chat wird geladen …
           </p>
         )}
@@ -260,7 +260,7 @@ export function ChatPage() {
           <div className="w-full space-y-4 py-2">
             <div className="flex items-start gap-3 rounded-2xl bg-leaf-soft p-4">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-leaf" />
-              <p className="text-sm leading-relaxed text-leaf">
+              <p className="text-sm leading-relaxed text-accent-ink">
                 Ich kenne deine Rezepte, deine Abneigungen und den Wochenplan.
                 Sag mir, was du willst — ich passe es direkt an.
               </p>
@@ -271,7 +271,7 @@ export function ChatPage() {
                   key={s}
                   type="button"
                   onClick={() => void send(s)}
-                  className="rounded-full border border-ink/15 px-3 py-1.5 text-left text-[12px] text-ink/60 transition hover:border-leaf hover:text-leaf"
+                  className="min-h-10 rounded-full border border-ink/15 px-3.5 py-2 text-left text-[12.5px] text-ink/65 transition hover:border-leaf hover:text-leaf"
                 >
                   {s}
                 </button>
@@ -290,7 +290,7 @@ export function ChatPage() {
               {neuerTag && (
                 <div className="my-4 flex items-center gap-3" aria-label={tagLabel(m.created_at)}>
                   <span className="h-px flex-1 bg-ink/10" />
-                  <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink/45">
+                  <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink/65">
                     {tagLabel(m.created_at)}
                   </span>
                   <span className="h-px flex-1 bg-ink/10" />
@@ -299,7 +299,7 @@ export function ChatPage() {
               <div className={`flex w-full ${eigen ? 'justify-end' : 'justify-start'}`}>
                 {/* 60 % der Boxbreite als Obergrenze — die Zeile selbst ist 100 % breit */}
                 <div className={`flex w-fit max-w-[90%] flex-col gap-0.5 sm:max-w-[75%] ${eigen ? 'items-end' : 'items-start'}`}>
-                  <span className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">
+                  <span className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/60">
                     {eigen ? 'Du' : 'Assistent'}
                   </span>
                   <div
@@ -387,7 +387,7 @@ export function ChatPage() {
           enterKeyHint="send"
           autoComplete="off"
           placeholder="Frag den Assistenten …"
-          className="max-h-32 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-3 text-[12px] text-ink placeholder:text-ink/40 outline-none"
+          className="max-h-32 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-3 text-[12px] text-ink placeholder:text-ink/60 outline-none"
         />
         <button
           type="submit"

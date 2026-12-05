@@ -112,6 +112,8 @@ const knopfPrimaer: React.CSSProperties = {
   alignItems: 'center',
   gap: 6,
   borderRadius: 8,
+  /* Mindesthöhe aus dem Kit: 9px Polster ergaben 37px, zu klein zum Tippen. */
+  minHeight: 'var(--ziel-hoehe, 40px)',
   padding: '9px 14px',
   fontSize: 11.5,
   fontWeight: 600,

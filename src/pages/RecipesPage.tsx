@@ -20,6 +20,7 @@ import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
 import { BarcodeScanner } from '../components/BarcodeScanner';
 import { navigate } from '../App';
+import { LeerZustand, Skelett } from '../design/LeerZustand';
 import { RecipeCard } from '../components/RecipeCard';
 import ChefkochSuche from '../components/ChefkochSuche';
 import { Modal } from '../components/Modal';
@@ -199,7 +200,7 @@ export function RecipesPage() {
       <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="label !mb-0">Rezepte</p>
-          <p className="mt-1 text-xs text-ink/50">
+          <p className="mt-1 text-xs text-ink/60">
             {facets ? `${facets.totals.recipes} Rezepte in der Sammlung · ${facets.totals.ratings} Bewertungen` : 'Gemeinsame Sammlung aller Haushalte'}
           </p>
         </div>
@@ -218,7 +219,7 @@ export function RecipesPage() {
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 transition ${
+            className={`flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 transition ${
               tab === id ? 'bg-leaf text-on-accent shadow-sm' : 'text-ink/60 hover:bg-ink/5'
             }`}
           >
@@ -229,7 +230,7 @@ export function RecipesPage() {
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-ink/35" />
+          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-ink/65" />
           <input
             className="input !pl-9"
             placeholder="Titel, Zutat oder Autor suchen …"
@@ -400,7 +401,7 @@ export function RecipesPage() {
                   key={s.id}
                   onClick={() => setSource(s.id)}
                   className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                    source === s.id ? 'border-leaf bg-leaf-soft text-leaf' : 'border-ink/15 text-ink/55 hover:border-leaf/40'
+                    source === s.id ? 'border-leaf bg-leaf-soft text-leaf' : 'border-ink/15 text-ink/65 hover:border-leaf/40'
                   }`}
                 >
                   {s.label}
@@ -467,7 +468,7 @@ export function RecipesPage() {
         </div>
       )}
 
-      <div className="flex items-center justify-between text-xs text-ink/50">
+      <div className="flex items-center justify-between text-xs text-ink/60">
         <span>
           {loading ? 'Wird geladen …' : `${total} ${total === 1 ? 'Rezept' : 'Rezepte'}${activeFilters || query ? ' gefunden' : ''}`}
         </span>
@@ -484,23 +485,35 @@ export function RecipesPage() {
           <ChefkochSuche onUebernommen={() => void load()} />
         </div>
       ) : loading ? (
-        <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/50">
-          <Loader2 className="h-4 w-4 animate-spin" /> Rezepte werden geladen …
+        <div className="card p-4">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skelett key={i} art="karte" anzahl={1} />
+            ))}
+          </div>
         </div>
       ) : recipes.length === 0 ? (
-        <div className="card p-10 text-center">
-          <p className="font-display text-lg font-bold">Nichts gefunden</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-ink/55">{emptyText}</p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <button className="btn btn-primary" onClick={() => setShowNew(true)}>
-              <Sparkles className="h-4 w-4" /> Rezept per KI erstellen
-            </button>
-            {activeFilters > 0 && (
-              <button className="btn btn-ghost" onClick={resetFilters}>
-                Filter zurücksetzen
-              </button>
-            )}
-          </div>
+        <div className="card p-4">
+          <LeerZustand
+            motiv={activeFilters > 0 ? 'suche' : 'kueche'}
+            frei
+            titel={activeFilters > 0 ? 'Kein Rezept passt zu diesen Filtern' : 'Dein Kochbuch ist noch leer'}
+            text={
+              activeFilters > 0
+                ? 'Die Sammlung hat Rezepte — nur keines mit dieser Kombination. Ein Filter weniger reicht meistens.'
+                : 'Lege Rezepte selbst an, übernimm sie aus Chefkoch oder lass sie von der KI schreiben — danach planst du sie per Tipp in die Woche.'
+            }
+            schritte={
+              activeFilters > 0
+                ? undefined
+                : ['Rezept anlegen', 'In die Woche ziehen', 'Einkauf entsteht von selbst']
+            }
+            aktion={
+              activeFilters > 0
+                ? { label: 'Filter zurücksetzen', onClick: resetFilters }
+                : { label: 'Rezept per KI erstellen', onClick: () => setShowNew(true) }
+            }
+          />
         </div>
       ) : (
         <>
@@ -672,7 +685,7 @@ function NewRecipeModal({ onClose, onCreated }: { onClose: () => void; onCreated
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`flex-1 rounded-lg py-1.5 transition ${tab === t.id ? 'bg-surface shadow-sm' : 'text-ink/55'}`}
+            className={`flex-1 rounded-lg py-1.5 transition ${tab === t.id ? 'bg-surface shadow-sm' : 'text-ink/65'}`}
           >
             {t.label}
           </button>
@@ -769,7 +782,7 @@ function NewRecipeModal({ onClose, onCreated }: { onClose: () => void; onCreated
           </div>
 
           {items.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-ink/15 px-3 py-6 text-center text-sm text-ink/45">
+            <p className="rounded-xl border border-dashed border-ink/15 px-3 py-6 text-center text-sm text-ink/65">
               Noch kein Produkt erfasst.
             </p>
           ) : (
@@ -779,7 +792,7 @@ function NewRecipeModal({ onClose, onCreated }: { onClose: () => void; onCreated
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-[12px] font-semibold">{item.name}</p>
-                      <p className="text-[11px] text-ink/50">
+                      <p className="text-[11px] text-ink/60">
                         {item.brand || 'ohne Marke'} · {item.kcal ?? '—'} kcal / 100 g
                       </p>
                     </div>
@@ -801,8 +814,8 @@ function NewRecipeModal({ onClose, onCreated }: { onClose: () => void; onCreated
                       }}
                       className="input !w-20 !py-1 text-center text-[12px]"
                     />
-                    <span className="text-[11px] text-ink/50">g</span>
-                    <span className="ml-auto text-[11px] text-ink/50">
+                    <span className="text-[11px] text-ink/60">g</span>
+                    <span className="ml-auto text-[11px] text-ink/60">
                       {Math.round(((item.kcal ?? 0) * item.grams) / 100)} kcal
                     </span>
                   </div>
@@ -901,10 +914,10 @@ function AiDefaultsHint({ settings }: { settings: UserSettings }) {
   ].filter(Boolean) as string[];
   if (!parts.length) {
     return (
-      <p className="flex items-center gap-1.5 text-[11px] text-ink/45">
+      <p className="flex items-center gap-1.5 text-[11px] text-ink/65">
         <Star className="h-3 w-3" /> Eigene Vorgaben (Diät, Allergien, Kalorien) lassen sich im Profil hinterlegen.
       </p>
     );
   }
-  return <p className="text-[11px] text-ink/45">Aus deinen Einstellungen: {parts.join(' · ')}</p>;
+  return <p className="text-[11px] text-ink/65">Aus deinen Einstellungen: {parts.join(' · ')}</p>;
 }

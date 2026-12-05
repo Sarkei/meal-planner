@@ -62,7 +62,7 @@ export function TagListInput({
               {item}
               <button
                 type="button"
-                className="rounded-full p-0.5 text-ink/35 transition hover:bg-danger-soft hover:text-clay"
+                className="rounded-full p-0.5 text-ink/65 transition hover:bg-danger-soft hover:text-clay"
                 onClick={() => onChange(value.filter((v) => v !== item))}
                 aria-label={`${item} entfernen`}
               >

@@ -120,11 +120,11 @@ export function PlanWeekModal({
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-ink/10 px-5 py-4">
           <div className="min-w-0">
             <p className="label !mb-0">{title ?? 'Woche planen'}</p>
-            <p className="mt-1 text-xs text-ink/50">
+            <p className="mt-1 text-xs text-ink/60">
               {subtitle ?? 'Gilt nur für diesen Lauf — die Vorgaben im Haushalt bleiben unverändert.'}
             </p>
           </div>
-          <button className="shrink-0 rounded-lg p-2 text-ink/40 hover:bg-ink/5" onClick={onClose} aria-label="Schließen">
+          <button className="shrink-0 rounded-lg p-2 text-ink/60 hover:bg-ink/5" onClick={onClose} aria-label="Schließen">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -137,7 +137,7 @@ export function PlanWeekModal({
             {formatWeekLabel(weekStart)}
             {weekStart === mondayOf(new Date()) && <span className="ml-2 text-[11px] font-semibold text-leaf">diese Woche</span>}
           </p>
-          <p className="text-[11px] text-ink/50">
+          <p className="text-[11px] text-ink/60">
             {formatDayMonth(weekStart)} – {formatDayMonth(addDays(weekStart, 6))}
           </p>
         </div>
@@ -165,7 +165,7 @@ export function PlanWeekModal({
                   key={day}
                   onClick={() => toggleDay(index)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                    active ? 'border-leaf bg-leaf text-on-accent' : 'border-ink/15 text-ink/55 hover:border-leaf/40'
+                    active ? 'border-leaf bg-leaf text-on-accent' : 'border-ink/15 text-ink/65 hover:border-leaf/40'
                   }`}
                 >
                   {day.slice(0, 2)}
@@ -190,7 +190,7 @@ export function PlanWeekModal({
                   key={slot.id}
                   onClick={() => toggleSlot(slot.id)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                    active ? 'border-leaf bg-leaf text-on-accent' : 'border-ink/15 text-ink/55 hover:border-leaf/40'
+                    active ? 'border-leaf bg-leaf text-on-accent' : 'border-ink/15 text-ink/65 hover:border-leaf/40'
                   }`}
                 >
                   {slot.label}
@@ -213,7 +213,7 @@ export function PlanWeekModal({
             onChange={(e) => setWuensche(e.target.value)}
             maxLength={400}
           />
-          <p className="mt-1 flex items-center justify-between text-[10.5px] text-ink/40">
+          <p className="mt-1 flex items-center justify-between text-[10.5px] text-ink/60">
             <span>Gilt nur für diesen Lauf, deine Haushalts-Vorgaben bleiben unverändert.</span>
             <span className="tabular-nums">{wuensche.length}/400</span>
           </p>
@@ -244,7 +244,7 @@ export function PlanWeekModal({
                   className={`flex-1 rounded-xl border px-2 py-2 text-xs font-semibold transition ${
                     mode === option.id
                       ? 'border-leaf bg-leaf-soft text-leaf'
-                      : 'border-ink/15 text-ink/55 hover:border-leaf/40'
+                      : 'border-ink/15 text-ink/65 hover:border-leaf/40'
                   }`}
                 >
                   {option.label}

@@ -127,7 +127,7 @@ export default function ChefkochSuche({ onUebernommen }: { onUebernommen: () => 
               <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-ink/60">{t.beschreibung}</p>
             )}
 
-            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink/55">
+            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink/65">
               {t.kcalPortion != null && <span>{Math.round(t.kcalPortion)} kcal/Portion</span>}
               <span>{t.portionen} Port.</span>
               {t.arbeitszeitMin != null && <span>{t.arbeitszeitMin} min</span>}
@@ -157,7 +157,7 @@ export default function ChefkochSuche({ onUebernommen }: { onUebernommen: () => 
                 href={t.url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[12px] text-ink/55 underline"
+                className="text-[12px] text-ink/65 underline"
               >
                 bei Chefkoch ansehen
               </a>

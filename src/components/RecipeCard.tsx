@@ -16,11 +16,11 @@ export function RecipeCard({
       <div className="flex items-start justify-between gap-3">
         <button className="text-left" onClick={onOpen}>
           <h3 className="font-display text-base leading-snug font-bold group-hover:text-leaf">{recipe.title}</h3>
-          {recipe.description && <p className="mt-1 line-clamp-2 text-xs text-ink/55">{recipe.description}</p>}
+          {recipe.description && <p className="mt-1 line-clamp-2 text-xs text-ink/65">{recipe.description}</p>}
         </button>
         <button
           onClick={onToggleFavorite}
-          className={`shrink-0 rounded-lg p-1.5 transition ${recipe.favorite ? 'text-clay' : 'text-ink/25 hover:text-clay'}`}
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition ${recipe.favorite ? 'text-clay' : 'text-ink/65 hover:text-clay'}`}
           aria-label={recipe.favorite ? 'Favorit entfernen' : 'Als Favorit speichern'}
           title={recipe.favorite ? 'Favorit entfernen' : 'Als Favorit speichern'}
         >
@@ -28,11 +28,11 @@ export function RecipeCard({
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-ink/55">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-ink/65">
         {recipe.rating != null && (
           <span className="inline-flex items-center gap-1 font-semibold text-warn">
             <Star className="h-3.5 w-3.5 fill-current" /> {recipe.rating.toFixed(1)}
-            <span className="font-normal text-ink/40">({recipe.ratingCount})</span>
+            <span className="font-normal text-ink/60">({recipe.ratingCount})</span>
           </span>
         )}
         {(recipe.totalMinutes ?? recipe.prepMinutes) != null && (
@@ -61,7 +61,7 @@ export function RecipeCard({
             </span>
           ))}
         </div>
-        {recipe.authorName && <span className="shrink-0 text-[10px] text-ink/40">von {recipe.authorName.split(' ')[0]}</span>}
+        {recipe.authorName && <span className="shrink-0 text-[10px] text-ink/60">von {recipe.authorName.split(' ')[0]}</span>}
       </div>
       </div>
     </div>

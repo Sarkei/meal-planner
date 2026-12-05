@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, Plus, RotateCcw, ShoppingBasket, Trash2 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
+import { navigate } from '../App';
 import { addDays, api, formatWeekLabel, mondayOf } from '../lib/api';
 import { useHouseholdEvents } from '../lib/useHouseholdEvents';
+import { LeerZustand, Skelett } from '../design/LeerZustand';
 
 type ShoppingItem = {
   id: string;
@@ -146,15 +148,15 @@ export function ShoppingPage() {
 
   if (!activeHousehold) {
     return (
-      <div className="card p-6">
-        <p className="font-display text-lg font-bold">Noch kein Haushalt</p>
-        <p className="mt-1 text-sm text-ink/70">
-          Die Einkaufsliste gehört zu einem Haushalt. Leg einen an oder tritt bei — dann füllt sie sich automatisch aus
-          dem Wochenplan.
-        </p>
-        <button className="btn btn-primary mt-4" onClick={() => window.location.assign('#/household')}>
-          Zu den Haushalten
-        </button>
+      <div className="card p-4">
+        <LeerZustand
+          motiv="kueche"
+          frei
+          titel="Wohin soll die Planung?"
+          text="Ein Haushalt ist die gemeinsame Kasse deiner Küche: Wer mitplant, sieht denselben Wochenplan und dieselbe Einkaufsliste."
+          schritte={['Haushalt anlegen', 'Einladungscode teilen', 'Gemeinsam planen']}
+          aktion={{ label: 'Haushalt anlegen', onClick: () => window.location.assign('#/household') }}
+        />
       </div>
     );
   }
@@ -218,17 +220,23 @@ export function ShoppingPage() {
       {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm font-medium text-danger">{error}</p>}
 
       {loading ? (
-        <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/70">
-          <Loader2 className="h-4 w-4 animate-spin" /> Liste wird geladen …
+        <div className="card p-4">
+          <Skelett art="titel" anzahl={1} />
+          <Skelett art="zeile" anzahl={6} />
         </div>
       ) : grouped.length === 0 ? (
-        <div className="card p-10 text-center">
-          <ShoppingBasket className="mx-auto h-8 w-8 text-ink/25" />
-          <p className="mt-2 font-display text-lg font-bold">Liste ist leer</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-ink/70">
-            Plane Mahlzeiten in der Woche — die Zutaten erscheinen automatisch hier. Oben kannst du jederzeit etwas
-            ergänzen.
-          </p>
+        <div className="card p-4">
+          <LeerZustand
+            motiv="kueche"
+            frei
+            titel="Noch nichts einzukaufen"
+            text="Sobald Mahlzeiten für die Woche stehen, sammelt die App alle Zutaten hier ein — sortiert nach Abteilung und mit Preis."
+            schritte={['Mahlzeit einplanen', 'Zutaten sammeln sich', 'Abhaken im Laden']}
+            aktion={{
+              label: 'Zum Wochenplan',
+              onClick: () => navigate('week'),
+            }}
+          />
         </div>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
@@ -263,7 +271,7 @@ export function ShoppingPage() {
                         >
                           {item.checked ? '✓' : ''}
                         </span>
-                        <span className={`min-w-0 flex-1 text-sm ${item.checked ? 'text-ink/55 line-through' : ''}`}>
+                        <span className={`min-w-0 flex-1 text-sm ${item.checked ? 'text-ink/65 line-through' : ''}`}>
                           {item.name}
                           {item.source === 'manual' && (
                             <span className="ml-2 text-[10px] font-semibold text-leaf">manuell</span>
@@ -288,7 +296,7 @@ export function ShoppingPage() {
                       </span>
                       {item.source === 'manual' && (
                         <button
-                          className="grid h-11 w-9 shrink-0 place-items-center rounded-lg text-ink/45 transition hover:bg-danger-soft hover:text-clay"
+                          className="grid h-11 w-9 shrink-0 place-items-center rounded-lg text-ink/65 transition hover:bg-danger-soft hover:text-clay"
                           onClick={() => void removeItem(item)}
                           aria-label="Artikel entfernen"
                         >

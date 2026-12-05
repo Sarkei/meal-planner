@@ -123,7 +123,7 @@ function OptionRow({
             className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
               selected === option.value
                 ? 'border-leaf bg-leaf-soft text-leaf'
-                : 'border-ink/15 text-ink/55 hover:border-leaf/40'
+                : 'border-ink/15 text-ink/65 hover:border-leaf/40'
             }`}
           >
             {option.label}
@@ -264,7 +264,7 @@ export function SettingsPage() {
       <div className="card space-y-4 p-5">
         <div>
           <p className="label !mb-0">Profil</p>
-          <p className="mt-1 text-xs text-ink/50">Name und E-Mail-Adresse deines Kontos.</p>
+          <p className="mt-1 text-xs text-ink/60">Name und E-Mail-Adresse deines Kontos.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
@@ -299,11 +299,11 @@ export function SettingsPage() {
               .join(' · ') || 'keine Vorgaben — antippen zum Bearbeiten'
           }
         >
-          <p className="text-xs text-ink/50">
+          <p className="text-xs text-ink/60">
             Diese Angaben nutzt der Assistent automatisch, wenn du Rezepte oder Wochen erstellen lässt.
           </p>
         <div className="space-y-5">
-<p className="text-[11px] font-bold uppercase tracking-wide text-ink/45">Grundlagen</p>
+<p className="text-[11px] font-bold uppercase tracking-wide text-ink/65">Grundlagen</p>
 
           <OptionRow
             label="Portionen (Standard)"
@@ -312,7 +312,7 @@ export function SettingsPage() {
             onSelect={(v) => void saveSettings({ defaultServings: Number(v) })}
           />
 
-<p className="text-[11px] font-bold uppercase tracking-wide text-ink/45">Ernährung</p>
+<p className="text-[11px] font-bold uppercase tracking-wide text-ink/65">Ernährung</p>
 
           <MultiOptionRow
             label="Ernährungsform (Mehrfachauswahl)"
@@ -368,7 +368,7 @@ export function SettingsPage() {
 
 <div>
             <label className="label">Diese Lebensmittel mag ich nicht</label>
-            <p className="mb-2 text-xs text-ink/50">
+            <p className="mb-2 text-xs text-ink/60">
               Die KI meidet sie in Rezepten und Wochenplänen. Einzeln eintragen, Enter hängt an.
             </p>
             <TagListInput
@@ -378,7 +378,7 @@ export function SettingsPage() {
             />
           </div>
 
-<p className="text-[11px] font-bold uppercase tracking-wide text-ink/45">Küche &amp; Geräte</p>
+<p className="text-[11px] font-bold uppercase tracking-wide text-ink/65">Küche &amp; Geräte</p>
 
 <MultiOptionRow
   label="Präferierte Küche (Mehrfachauswahl)"
@@ -397,7 +397,7 @@ export function SettingsPage() {
 
           <div>
             <label className="label">Küchengeräte, die ich benutzen kann</label>
-            <p className="mb-2 text-xs text-ink/50">
+            <p className="mb-2 text-xs text-ink/60">
               Die KI schlägt nur Rezepte vor, die mit diesen Geräten machbar sind.
             </p>
             <div className="flex flex-wrap gap-2">
@@ -440,7 +440,7 @@ export function SettingsPage() {
             onSelect={(v) => void saveSettings({ kcalTarget: v === '' ? null : Number(v) })}
           />
 
-<p className="text-[11px] font-bold uppercase tracking-wide text-ink/45">KI-Verhalten</p>
+<p className="text-[11px] font-bold uppercase tracking-wide text-ink/65">KI-Verhalten</p>
 
           <div>
             <label className="label">KI-Rezepte automatisch als Favorit</label>
@@ -455,7 +455,7 @@ export function SettingsPage() {
                   className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                     settings.aiAutoFavorite === option.value
                       ? 'border-leaf bg-leaf-soft text-leaf'
-                      : 'border-ink/15 text-ink/55 hover:border-leaf/40'
+                      : 'border-ink/15 text-ink/65 hover:border-leaf/40'
                   }`}
                 >
                   {option.label}
@@ -481,7 +481,7 @@ export function SettingsPage() {
               >
                 <Save className="h-3.5 w-3.5" /> Sonderwünsche speichern
               </button>
-              {wishes !== settings.specialWishes && <span className="text-[11px] text-ink/45">noch nicht gespeichert</span>}
+              {wishes !== settings.specialWishes && <span className="text-[11px] text-ink/65">noch nicht gespeichert</span>}
             </div>
           </div>
         </div>
@@ -495,7 +495,7 @@ export function SettingsPage() {
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   settings.defaultSlots.includes(s.id)
                     ? 'border-leaf bg-leaf-soft text-leaf'
-                    : 'border-ink/15 text-ink/55 hover:border-leaf/40'
+                    : 'border-ink/15 text-ink/65 hover:border-leaf/40'
                 }`}
               >
                 {s.label}
@@ -571,14 +571,14 @@ export function SettingsPage() {
             <LogOut className="h-4 w-4" /> Auf allen Geräten abmelden
           </button>
         </div>
-        <p className="text-xs text-ink/45">
+        <p className="text-xs text-ink/65">
           Beim Export bekommst du deine eigenen Rezepte, deine Favoriten und deine Einstellungen als JSON.
         </p>
       </div>
 
       <div className="card space-y-3 p-5">
         <p className="text-sm font-semibold text-clay">Konto löschen</p>
-        <p className="text-xs text-ink/50">
+        <p className="text-xs text-ink/60">
           Entfernt Konto, eigene Haushalte und Mitgliedschaften. Erstellte Rezepte bleiben anonymisiert in der Sammlung
           erhalten. Haushalte mit weiteren Personen musst du vorher verlassen.
         </p>

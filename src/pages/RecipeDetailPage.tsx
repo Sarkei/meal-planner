@@ -225,7 +225,7 @@ export function RecipeDetailPage({ recipeId, from = '' }: { recipeId?: string; f
 
   if (loading) {
     return (
-      <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/50">
+      <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/60">
         <Loader2 className="h-4 w-4 animate-spin" /> Rezept wird geladen …
       </div>
     );
@@ -340,34 +340,34 @@ export function RecipeDetailPage({ recipeId, from = '' }: { recipeId?: string; f
 
                   <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <div className="rounded-xl bg-cream px-3 py-2">
-                      <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-ink/45">
+                      <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-ink/65">
                         <Timer className="h-3 w-3" /> Vorbereitung
                       </p>
                       <p className="mt-0.5 text-sm font-bold">{recipe.prepMinutes != null ? `${recipe.prepMinutes} min` : '—'}</p>
                     </div>
                     <div className="rounded-xl bg-cream px-3 py-2">
-                      <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-ink/45">
+                      <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-ink/65">
                         <Clock className="h-3 w-3" /> Gesamt
                       </p>
                       <p className="mt-0.5 text-sm font-bold">{totalMinutes != null ? `${totalMinutes} min` : '—'}</p>
                     </div>
                     <div className="rounded-xl bg-cream px-3 py-2">
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-ink/45">Aufwand</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-ink/65">Aufwand</p>
                       <p className="mt-0.5 text-sm font-bold">
                         {recipe.difficulty ? DIFFICULTY_LABEL[recipe.difficulty] ?? recipe.difficulty : '—'}
                       </p>
                     </div>
                     <div className="rounded-xl bg-cream px-3 py-2">
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-ink/45">Basis</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-ink/65">Basis</p>
                       <p className="mt-0.5 text-sm font-bold">{recipe.servings} Portionen</p>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-ink/55">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-ink/65">
                     <span className="inline-flex items-center gap-1 font-semibold text-warn">
                       <Star className="h-3.5 w-3.5 fill-current" />
                       {recipe.rating != null ? recipe.rating.toFixed(1) : '—'}
-                      <span className="font-normal text-ink/40">({recipe.ratingCount})</span>
+                      <span className="font-normal text-ink/60">({recipe.ratingCount})</span>
                     </span>
                     {recipe.authorName && <span>von {recipe.authorName}</span>}
                     {recipe.source === 'ai' && (
@@ -429,7 +429,7 @@ export function RecipeDetailPage({ recipeId, from = '' }: { recipeId?: string; f
                     ))}
                   </ul>
                   {portions !== recipe.servings && (
-                    <p className="mt-1 text-[11px] text-ink/45">
+                    <p className="mt-1 text-[11px] text-ink/65">
                       Umgerechnet von {recipe.servings} auf {portions} Portionen (Faktor{' '}
                       {(portions / Math.max(1, recipe.servings)).toFixed(2)}).
                     </p>
@@ -472,7 +472,7 @@ export function RecipeDetailPage({ recipeId, from = '' }: { recipeId?: string; f
                     </button>
                   </div>
                   {comments.length === 0 ? (
-                    <p className="text-xs text-ink/45">Noch keine Kommentare — sei der erste.</p>
+                    <p className="text-xs text-ink/65">Noch keine Kommentare — sei der erste.</p>
                   ) : (
                     <ul className="space-y-2">
                       {comments.map((c) => (
@@ -483,7 +483,7 @@ export function RecipeDetailPage({ recipeId, from = '' }: { recipeId?: string; f
                             </p>
                             {c.mine && (
                               <button
-                                className="text-ink/30 hover:text-clay"
+                                className="text-ink/65 hover:text-clay"
                                 onClick={() => void deleteComment(c)}
                                 aria-label="Kommentar löschen"
                               >
@@ -509,12 +509,12 @@ export function RecipeDetailPage({ recipeId, from = '' }: { recipeId?: string; f
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button key={n} onClick={() => void rate(n)} aria-label={`${n} Sterne`} className="p-0.5">
                       <Star
-                        className={`h-6 w-6 ${n <= (recipe.myRating ?? 0) ? 'fill-warn text-warn' : 'text-ink/25 hover:text-warn'}`}
+                        className={`h-6 w-6 ${n <= (recipe.myRating ?? 0) ? 'fill-warn text-warn' : 'text-ink/65 hover:text-warn'}`}
                       />
                     </button>
                   ))}
                 </div>
-                <p className="mt-2 text-xs text-ink/50">
+                <p className="mt-2 text-xs text-ink/60">
                   {recipe.myRating ? `Du hast ${recipe.myRating} von 5 Sternen gegeben.` : 'Noch nicht bewertet.'}
                 </p>
               </div>
@@ -529,7 +529,7 @@ export function RecipeDetailPage({ recipeId, from = '' }: { recipeId?: string; f
                     { key: 'fat' as const, label: 'Fett', unit: 'g' },
                   ].map(({ key, label, unit }) => (
                     <div key={key} className="rounded-xl bg-cream px-3 py-2">
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-ink/45">{label}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-ink/65">{label}</p>
                       <p className="text-lg font-bold">
                         {recipe.nutrition?.[key] != null
                           ? `${Math.round(recipe.nutrition[key]!)}${unit ? ` ${unit}` : ''}`
@@ -538,13 +538,13 @@ export function RecipeDetailPage({ recipeId, from = '' }: { recipeId?: string; f
                     </div>
                   ))}
                 </div>
-                <p className="mt-2 text-[11px] text-ink/45">
+                <p className="mt-2 text-[11px] text-ink/65">
                   Bei {portions} Portionen insgesamt{' '}
                   {recipe.nutrition?.kcal != null ? `${Math.round(Number(recipe.nutrition.kcal) * portions)} kcal` : '—'}.
                 </p>
               </div>
 
-              <div className="card p-5 text-xs text-ink/55">
+              <div className="card p-5 text-xs text-ink/65">
                 <p className="label">Details</p>
                 <p>Angelegt: {new Date(recipe.createdAt).toLocaleDateString('de-DE')}</p>
                 <p>Zuletzt geändert: {new Date(recipe.updatedAt).toLocaleDateString('de-DE')}</p>
@@ -613,7 +613,7 @@ function AiFutureDialog({ title, onDecide }: { title: string; onDecide: (keep: b
           Soll <span className="font-semibold">„{title}“</span> künftig in der KI-Auswahl bleiben und wieder
           eingeplant werden?
         </p>
-        <p className="text-xs text-ink/50">
+        <p className="text-xs text-ink/60">
           „Nein“ nimmt es nur aus der automatischen Planung — in der Sammlung bleibt es erhalten.
         </p>
         <div className="flex flex-col gap-2 pt-1 sm:flex-row">

@@ -45,7 +45,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
           </div>
           <div>
             <h1 className="font-display text-xl font-bold">Neues Passwort</h1>
-            <p className="text-xs text-ink/50">Der Link ist eine Stunde gültig.</p>
+            <p className="text-xs text-ink/60">Der Link ist eine Stunde gültig.</p>
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
             <button className="btn btn-primary w-full" disabled={busy || password.length < 8}>
               {busy && <Loader2 className="h-4 w-4 animate-spin" />} Passwort speichern
             </button>
-            <button type="button" className="w-full text-xs font-semibold text-ink/50 hover:text-leaf" onClick={() => navigate('week')}>
+            <button type="button" className="w-full text-xs font-semibold text-ink/60 hover:text-leaf" onClick={() => navigate('week')}>
               Abbrechen
             </button>
           </form>

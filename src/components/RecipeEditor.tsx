@@ -138,7 +138,7 @@ export function RecipeEditor({ value, onChange }: { value: RecipeDraft; onChange
       {/* Titel + Beschreibung */}
       <div className="space-y-3">
         <input
-          className="w-full border-0 bg-transparent p-0 font-display text-2xl font-bold outline-none placeholder:text-ink/30 sm:text-3xl"
+          className="w-full border-0 bg-transparent p-0 font-display text-2xl font-bold outline-none placeholder:text-ink/65 sm:text-3xl"
           value={value.title}
           onChange={(e) => set('title', e.target.value)}
           placeholder="Name des Gerichts"
@@ -202,7 +202,7 @@ export function RecipeEditor({ value, onChange }: { value: RecipeDraft; onChange
               className={`rounded-xl border px-3 py-1.5 text-xs font-semibold capitalize transition ${
                 value.difficulty === level
                   ? 'border-leaf bg-leaf-soft text-leaf'
-                  : 'border-ink/15 text-ink/55 hover:border-leaf/40'
+                  : 'border-ink/15 text-ink/65 hover:border-leaf/40'
               }`}
             >
               {level}
@@ -236,7 +236,7 @@ export function RecipeEditor({ value, onChange }: { value: RecipeDraft; onChange
         <div className="space-y-2">
           {value.ingredients.map((ing, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="w-6 shrink-0 text-xs font-bold text-ink/35">{i + 1}.</span>
+              <span className="w-6 shrink-0 text-xs font-bold text-ink/65">{i + 1}.</span>
               <input
                 id={`ing-name-${i}`}
                 className="input flex-1"
@@ -271,7 +271,7 @@ export function RecipeEditor({ value, onChange }: { value: RecipeDraft; onChange
                 )}
               </select>
               <button
-                className="rounded-lg p-1.5 text-ink/30 hover:bg-danger-soft hover:text-clay"
+                className="rounded-lg p-1.5 text-ink/65 hover:bg-danger-soft hover:text-clay"
                 onClick={() => set('ingredients', value.ingredients.filter((_, idx) => idx !== i))}
                 aria-label="Zutat entfernen"
               >
@@ -280,7 +280,7 @@ export function RecipeEditor({ value, onChange }: { value: RecipeDraft; onChange
             </div>
           ))}
         </div>
-        <p className="mt-1 text-[11px] text-ink/40">Enter fügt die nächste Zutat hinzu.</p>
+        <p className="mt-1 text-[11px] text-ink/60">Enter fügt die nächste Zutat hinzu.</p>
       </div>
 
       {/* Zubereitung */}
@@ -307,7 +307,7 @@ export function RecipeEditor({ value, onChange }: { value: RecipeDraft; onChange
                 />
               </div>
               <button
-                className="mt-1 rounded-lg p-1.5 text-ink/30 hover:bg-danger-soft hover:text-clay"
+                className="mt-1 rounded-lg p-1.5 text-ink/65 hover:bg-danger-soft hover:text-clay"
                 onClick={() => set('steps', value.steps.filter((_, idx) => idx !== i))}
                 aria-label="Schritt entfernen"
               >
@@ -316,7 +316,7 @@ export function RecipeEditor({ value, onChange }: { value: RecipeDraft; onChange
             </div>
           ))}
         </div>
-        <p className="mt-1 text-[11px] text-ink/40">Enter fügt den nächsten Schritt hinzu, Shift+Enter macht einen Absatz.</p>
+        <p className="mt-1 text-[11px] text-ink/60">Enter fügt den nächsten Schritt hinzu, Shift+Enter macht einen Absatz.</p>
       </div>
 
       {/* Tags + Nährwerte */}
@@ -339,7 +339,7 @@ export function RecipeEditor({ value, onChange }: { value: RecipeDraft; onChange
               </span>
             ) : (
               estimateNote && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-ink/45">
+                <span className="inline-flex items-center gap-1 text-[11px] text-ink/65">
                   <Sparkles className="h-3 w-3 text-leaf" /> {estimateNote}
                 </span>
               )
@@ -367,7 +367,7 @@ export function RecipeEditor({ value, onChange }: { value: RecipeDraft; onChange
                     })
                   }
                 />
-                <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wide text-ink/40">{label}</span>
+                <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wide text-ink/60">{label}</span>
               </div>
             ))}
           </div>

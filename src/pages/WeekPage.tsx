@@ -21,6 +21,7 @@ import { SLOTS, WEEKDAYS, type PlanEntry, type Recipe, type WeekPlan } from '../
 import { useHouseholdEvents } from '../lib/useHouseholdEvents';
 import { Modal } from '../components/Modal';
 import { PlanWeekModal } from '../components/PlanWeekModal';
+import { LeerZustand } from '../design/LeerZustand';
 
 const EMPTY_DAYS: PlanEntry[][] = [[], [], [], [], [], [], []];
 
@@ -84,15 +85,15 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
 
   if (!activeHousehold) {
     return (
-      <div className="card p-6">
-        <p className="font-display text-lg font-bold">Noch kein Haushalt</p>
-        <p className="mt-1 max-w-md text-sm text-ink/55">
-          Wochenpläne hängen an einem Haushalt. Leg einen an oder tritt mit einem Einladungscode bei — Rezepte kannst du
-          auch ohne anlegen und sammeln.
-        </p>
-        <button className="btn btn-primary mt-4" onClick={() => window.location.assign('#/household')}>
-          Zu den Haushalten
-        </button>
+      <div className="card p-4">
+        <LeerZustand
+          motiv="kueche"
+          frei
+          titel="Wohin soll die Planung?"
+          text="Ein Haushalt ist die gemeinsame Kasse deiner Küche: Wer mitplant, sieht denselben Wochenplan und dieselbe Einkaufsliste."
+          schritte={['Haushalt anlegen', 'Einladungscode teilen', 'Gemeinsam planen']}
+          aktion={{ label: 'Haushalt anlegen', onClick: () => window.location.assign('#/household') }}
+        />
       </div>
     );
   }
@@ -289,7 +290,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
       )}
 
       {loading ? (
-        <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/50">
+        <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/60">
           <Loader2 className="h-4 w-4 animate-spin" /> Woche wird geladen …
         </div>
       ) : (
@@ -338,7 +339,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                   </div>
                   <div className="flex items-center gap-2">
                     {kcalPerDay[dayIndex] > 0 && (
-                      <span className="text-[11px] font-semibold text-ink/45">≈ {Math.round(kcalPerDay[dayIndex])} kcal</span>
+                      <span className="text-[11px] font-semibold text-ink/65">≈ {Math.round(kcalPerDay[dayIndex])} kcal</span>
                     )}
                     <button
                       className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/15 text-ink/60 transition hover:border-leaf hover:text-leaf disabled:opacity-40"
@@ -363,13 +364,13 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                 {entries.length === 0 ? (
                   <button
                     onClick={() => setPickerDay(dayIndex)}
-                    className={`flex w-full items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-4 text-xs font-semibold transition ${
+                    aria-label={`Rezept zu ${day} hinzufügen — noch nichts geplant`}
+                    className={`flex min-h-[64px] w-full items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-4 text-xs font-semibold transition ${
                       isDropDay ? 'border-leaf bg-leaf-soft/40 text-leaf-strong' : 'border-ink/25 text-ink/70 hover:border-leaf/50 hover:text-leaf-strong'
                     }`}
                   >
                     <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
-                    <span className="sr-only">Rezept zu {day} hinzufügen</span>
-                    <span aria-hidden="true" className="hidden sm:inline">Noch nichts geplant</span>
+                    <span aria-hidden="true" className="hidden sm:inline">Noch nichts geplant — antippen</span>
                     <span aria-hidden="true" className="sm:hidden">Hinzufügen</span>
                   </button>
                 ) : (
@@ -421,7 +422,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                              * Tag und Knöpfe stehen darunter.
                              */}
                             <div className="flex items-start gap-2">
-                              <span className="mt-0.5 cursor-grab text-ink/25 active:cursor-grabbing" title="Ziehen zum Sortieren">
+                              <span className="mt-0.5 cursor-grab text-ink/65 active:cursor-grabbing" title="Ziehen zum Sortieren">
                                 <GripVertical className="h-4 w-4" />
                               </span>
 
@@ -437,7 +438,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                                 ) : (
                                   <p className="text-sm font-semibold leading-snug line-clamp-2 sm:truncate">{entry.title}</p>
                                 )}
-                                <p className="mt-0.5 text-[11px] text-ink/45">
+                                <p className="mt-0.5 text-[11px] text-ink/65">
                                   {[
                                     entry.prepMinutes ? `${entry.prepMinutes} min` : '',
                                     entry.servings ? `${entry.servings} Port.` : '',
@@ -464,8 +465,8 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                                     swapSource?.id === entry.id
                                       ? 'bg-leaf-soft text-leaf ring-1 ring-leaf'
                                       : swapSource
-                                        ? 'text-ink/45 hover:text-leaf'
-                                        : 'text-ink/30 hover:text-leaf'
+                                        ? 'text-ink/65 hover:text-leaf'
+                                        : 'text-ink/65 hover:text-leaf'
                                   }`}
                                   onClick={() => onSwapClick(entry)}
                                   aria-label={`${entry.title} tauschen`}
@@ -475,7 +476,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                                 </button>
                                 <div className="flex flex-col gap-0.5">
                                   <button
-                                    className="rounded p-0.5 text-ink/35 disabled:opacity-20"
+                                    className="rounded p-0.5 text-ink/65 disabled:opacity-20"
                                     onClick={() => nudge(entry, -1)}
                                     disabled={index === 0}
                                     aria-label="Nach oben"
@@ -483,7 +484,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                                     <ChevronUp className="h-3.5 w-3.5" />
                                   </button>
                                   <button
-                                    className="rounded p-0.5 text-ink/35 disabled:opacity-20"
+                                    className="rounded p-0.5 text-ink/65 disabled:opacity-20"
                                     onClick={() => nudge(entry, 1)}
                                     disabled={index === entries.length - 1}
                                     aria-label="Nach unten"
@@ -492,7 +493,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                                   </button>
                                 </div>
                                 <button
-                                  className="flex items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-ink/55 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
+                                  className="flex items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-ink/65 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
                                   onClick={() => void removeEntry(entry)}
                                   disabled={busy}
                                   aria-label="Aus dem Tag entfernen"
@@ -558,7 +559,7 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
               </section>
             );
           })}
-          <p className="pb-2 text-center text-[11.5px] text-ink/55">
+          <p className="pb-2 text-center text-[11.5px] text-ink/65">
             Rezepte lassen sich mit der Maus in der Tageskarte sortieren und in andere Tage ziehen — auf dem Handy mit den Pfeilen.
           </p>
         </div>
@@ -730,9 +731,17 @@ function DayPicker({
           <input className="input" placeholder="Rezept suchen …" value={query} onChange={(e) => setQuery(e.target.value)} />
           <div className="max-h-[45vh] space-y-2 overflow-y-auto">
             {recipes.length === 0 && (
-              <p className="flex items-center gap-2 p-4 text-sm text-ink/70">
-                <UtensilsCrossed className="h-4 w-4" /> Keine Rezepte gefunden — leg im Tab „Rezepte" eines an.
-              </p>
+              <LeerZustand
+                motiv={query ? 'suche' : 'kueche'}
+                frei
+                titel={query ? `Nichts zu „${query}"` : 'Noch kein Rezept in der Sammlung'}
+                text={
+                  query
+                    ? 'Versuch einen kürzeren Begriff oder leg das Gericht als Freitext direkt in den Plan.'
+                    : 'Im Tab „Rezepte" anlegen oder übernehmen — danach steht es hier mit einem Tipp im Plan.'
+                }
+                aktion={{ label: 'Als Freitext eintragen', onClick: () => setTab('text') }}
+              />
             )}
             {recipes.map((r) => (
               <button
@@ -805,7 +814,7 @@ function DayPicker({
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             {busy ? 'Rezept wird geschrieben …' : 'Rezept erzeugen und einplanen'}
           </button>
-          <p className="text-[11px] text-ink/50">Das Rezept landet zusätzlich in deinen Favoriten.</p>
+          <p className="text-[11px] text-ink/60">Das Rezept landet zusätzlich in deinen Favoriten.</p>
         </div>
       )}
 
