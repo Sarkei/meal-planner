@@ -1,0 +1,29 @@
+/*
+ * Wurzel des Android-Projekts für die Meal-Planner-App (Trusted Web Activity).
+ *
+ * Bewusst eingecheckt und nicht bei jedem Bau neu erzeugt: das Projekt trägt
+ * eigenen Code (zwei Widgets, Kopplung, Update-Weg), den bubblewrap nicht
+ * kennt. Siehe .github/workflows/android.yml.
+ */
+
+buildscript {
+
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.9.1'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

@@ -3,6 +3,7 @@ import { Check, Loader2, Sparkles, Trash2, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { ChatText } from '../components/ChatText';
+import { Knopf, Pille, Skelett } from '../components/kit';
 
 type ChatAction = { tool: string; summary: string; ok: boolean };
 type ChatMessage = {
@@ -63,10 +64,57 @@ function zeitLabel(iso?: string): string {
   return new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 }
 
+/** Fläche einer Sprechblase — Assistent ruhig auf --surface-2, Nutzer auf --accent-soft. */
+const blaseAssistent: React.CSSProperties = {
+  display: 'grid',
+  gap: 8,
+  maxWidth: '100%',
+  padding: '11px 14px',
+  border: '1px solid var(--line)',
+  borderRadius: '16px 16px 16px 8px',
+  background: 'var(--surface-2)',
+  color: 'var(--ink)',
+  fontSize: 13.5,
+  lineHeight: 1.55,
+};
+
+const blaseNutzer: React.CSSProperties = {
+  display: 'grid',
+  gap: 8,
+  maxWidth: '100%',
+  padding: '11px 14px',
+  border: '1px solid color-mix(in srgb, var(--accent) 26%, var(--line))',
+  borderRadius: '16px 16px 8px 16px',
+  background: 'var(--accent-soft)',
+  color: 'var(--accent-ink)',
+  fontSize: 13.5,
+  lineHeight: 1.55,
+};
+
+/** Skelett in der Form des Verlaufs: zwei Antworten, eine eigene Nachricht. */
+function VerlaufSkelett() {
+  return (
+    <div style={{ display: 'grid', gap: 14 }} aria-hidden>
+      <div style={{ display: 'grid', gap: 6, justifyItems: 'start', maxWidth: '82%' }}>
+        <Skelett hoehe={10} breite={62} />
+        <Skelett hoehe={58} radius={16} />
+      </div>
+      <div style={{ display: 'grid', gap: 6, justifyItems: 'end', maxWidth: '70%', marginLeft: 'auto' }}>
+        <Skelett hoehe={10} breite={44} />
+        <Skelett hoehe={44} radius={16} />
+      </div>
+      <div style={{ display: 'grid', gap: 6, justifyItems: 'start', maxWidth: '82%' }}>
+        <Skelett hoehe={10} breite={70} />
+        <Skelett hoehe={78} radius={16} />
+      </div>
+    </div>
+  );
+}
+
 /**
- * Assistent-Chat im Stil des Fitness-Tracker-Coach-Chats:
- * Datums-Trenner wie im Messenger, Sprechblasen mit Rollen-Label und Uhrzeit,
- * ausgeführte Aktionen als Zeilen unter der Antwort, dunkle Eingabezeile unten.
+ * Assistent-Chat: ruhiger Verlauf mit Datums-Trennern wie im Messenger,
+ * Sprechblasen aus den Tokens (Assistent --surface-2, Nutzer --accent-soft)
+ * und einer Eingabezeile, die am Handy über der Tastatur bleibt.
  */
 export function ChatPage() {
   const { activeHousehold, refresh, user } = useAuth();
@@ -89,7 +137,7 @@ export function ChatPage() {
 
   useEffect(() => {
     const messen = () => {
-      const el = document.querySelector('.app-header');
+      const el = document.querySelector('.app-header, .k-topbar');
       if (el) setKopfHoehe(Math.round(el.getBoundingClientRect().height));
     };
     messen();
@@ -227,54 +275,91 @@ export function ChatPage() {
         height: `calc(${sichtbareHoehe ? `${sichtbareHoehe}px` : 'var(--vv-height, 100dvh)'} - ${kopfHoehe}px - 5.5rem)`,
       }}
     >
-      {/* Kopfzeile: Zweck des Chats und Verlauf löschen */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/65">Assistent</p>
-          <h1 className="mt-0.5 text-[22px] leading-tight text-ink">Küchen-Chat</h1>
-          <p className="mt-1 text-xs text-ink/65">
+      {/* Kopf: Zweck des Chats und Verlauf löschen — kein Held mit Zahl. */}
+      <header
+        style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: 12,
+          flexShrink: 0,
+        }}
+      >
+        <div style={{ display: 'grid', gap: 3, minWidth: 0 }}>
+          <span className="k-auge">Assistent</span>
+          <h1 style={{ margin: 0, fontSize: 'clamp(22px, 4.4vw, 28px)', fontWeight: 660, letterSpacing: '-0.03em', lineHeight: 1.1 }}>
+            Küchen-Chat
+          </h1>
+          <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--muted)' }}>
             Frag nach Rezepten, ändere Wochenplan und Vorgaben — er kennt deine Einstellungen
             {activeHousehold ? ` und den Haushalt ${activeHousehold.name}` : ''}.
           </p>
         </div>
         {messages.length > 0 && (
-          <button
-            type="button"
+          <Knopf
+            variante="still"
             onClick={() => void reset()}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-ink/15 px-3 py-2 text-[11px] font-semibold text-ink/60 transition hover:text-ink"
+            style={{ flexShrink: 0 }}
+            aria-label="Verlauf löschen"
           >
-            <Trash2 className="h-3.5 w-3.5" /> Verlauf löschen
-          </button>
+            <Trash2 size={15} aria-hidden /> Verlauf löschen
+          </Knopf>
         )}
-      </div>
+      </header>
 
-      {/* Nachrichten liegen direkt auf dem Hintergrund — keine äußere Box */}
-      <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-1">
-        {laedt && (
-          <p className="flex items-center justify-center gap-2 py-6 text-sm text-ink/60">
-            <Loader2 className="h-4 w-4 animate-spin" /> Chat wird geladen …
-          </p>
-        )}
+      {/* Verlauf: die Nachrichten liegen direkt auf dem Hintergrund, keine äußere Box. */}
+      <div
+        ref={scrollRef}
+        style={{
+          minHeight: 0,
+          flex: 1,
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
+          display: 'grid',
+          alignContent: 'start',
+          gap: 12,
+          padding: '4px 0',
+        }}
+      >
+        {laedt && <VerlaufSkelett />}
 
         {leer && (
-          <div className="w-full space-y-4 py-2">
-            <div className="flex items-start gap-3 rounded-2xl bg-leaf-soft p-4">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-leaf" />
-              <p className="text-sm leading-relaxed text-accent-ink">
-                Ich kenne deine Rezepte, deine Abneigungen und den Wochenplan.
-                Sag mir, was du willst — ich passe es direkt an.
+          <div style={{ display: 'grid', gap: 14, padding: '4px 0' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 10,
+                padding: '14px 16px',
+                borderRadius: 16,
+                border: '1px solid color-mix(in srgb, var(--accent) 22%, var(--line))',
+                background: 'linear-gradient(140deg, var(--accent-soft), transparent 70%), var(--surface)',
+                color: 'var(--ink)',
+              }}
+            >
+              <Sparkles size={16} style={{ marginTop: 2, flexShrink: 0, color: 'var(--accent)' }} aria-hidden />
+              <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6 }}>
+                Ich kenne deine Rezepte, deine Abneigungen und den Wochenplan. Sag mir, was du willst — ich passe es
+                direkt an.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="k-reihe">
               {SUGGESTIONS.map((s) => (
-                <button
+                <Pille
                   key={s}
-                  type="button"
                   onClick={() => void send(s)}
-                  className="min-h-10 rounded-full border border-ink/15 px-3.5 py-2 text-left text-[12.5px] text-ink/65 transition hover:border-leaf hover:text-leaf"
+                  style={{
+                    minHeight: 44,
+                    maxWidth: '100%',
+                    padding: '8px 14px',
+                    textAlign: 'left',
+                    whiteSpace: 'normal',
+                    lineHeight: 1.4,
+                    fontSize: 13,
+                  }}
                 >
                   {s}
-                </button>
+                </Pille>
               ))}
             </div>
           </div>
@@ -286,48 +371,84 @@ export function ChatPage() {
           // Datums-Trenner, sobald ein neuer Kalendertag beginnt (wie im Messenger)
           const neuerTag = !vorherige || tagKey(vorherige.created_at) !== tagKey(m.created_at);
           return (
-            <div key={m.id} className="w-full">
+            <div key={m.id} style={{ width: '100%' }}>
               {neuerTag && (
-                <div className="my-4 flex items-center gap-3" aria-label={tagLabel(m.created_at)}>
-                  <span className="h-px flex-1 bg-ink/10" />
-                  <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink/65">
+                <div
+                  style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0 12px' }}
+                  aria-label={tagLabel(m.created_at)}
+                >
+                  <span style={{ height: 1, flex: 1, background: 'var(--line)' }} />
+                  <span className="k-badge" style={{ letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                     {tagLabel(m.created_at)}
                   </span>
-                  <span className="h-px flex-1 bg-ink/10" />
+                  <span style={{ height: 1, flex: 1, background: 'var(--line)' }} />
                 </div>
               )}
-              <div className={`flex w-full ${eigen ? 'justify-end' : 'justify-start'}`}>
-                {/* 60 % der Boxbreite als Obergrenze — die Zeile selbst ist 100 % breit */}
-                <div className={`flex w-fit max-w-[90%] flex-col gap-0.5 sm:max-w-[75%] ${eigen ? 'items-end' : 'items-start'}`}>
-                  <span className="px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/60">
+              <div style={{ display: 'flex', width: '100%', justifyContent: eigen ? 'flex-end' : 'flex-start' }}>
+                {/* Breite: der Verlauf bleibt ruhig, Sprechblasen enden bei 75 % */}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: eigen ? 'flex-end' : 'flex-start',
+                    gap: 3,
+                    width: 'fit-content',
+                  }}
+                  className="max-w-[92%] sm:max-w-[75%]"
+                >
+                  <span
+                    style={{
+                      padding: '0 4px',
+                      fontSize: 10,
+                      fontWeight: 650,
+                      letterSpacing: '0.14em',
+                      textTransform: 'uppercase',
+                      color: 'var(--muted)',
+                    }}
+                  >
                     {eigen ? 'Du' : 'Assistent'}
                   </span>
-                  <div
-                    className={`space-y-2 rounded-2xl px-4 py-2.5 text-[12px] leading-relaxed shadow-[0_1px_2px_rgb(15_23_42/0.06)] ${
-                      eigen ? 'rounded-br-md chat-bubble-me' : 'rounded-bl-md chat-bubble-coach'
-                    }`}
-                  >
+                  <div style={eigen ? blaseNutzer : blaseAssistent}>
                     {eigen ? (
-                      <p className="whitespace-pre-wrap">{m.content}</p>
+                      <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{m.content}</p>
                     ) : (
                       <ChatText text={m.content} />
                     )}
                     {(m.actions?.length ?? 0) > 0 && (
-                      <div className={`space-y-1 border-t pt-2 ${eigen ? 'border-current/25' : 'border-ink/10'}`}>
+                      <div
+                        style={{
+                          display: 'grid',
+                          gap: 4,
+                          paddingTop: 8,
+                          borderTop: `1px solid ${
+                            eigen ? 'color-mix(in srgb, var(--accent-ink) 22%, transparent)' : 'var(--line)'
+                          }`,
+                        }}
+                      >
                         {m.actions?.map((a, i) => (
                           <p
                             key={`${a.tool}-${i}`}
-                            className="flex items-center gap-1.5 text-[11px] font-semibold opacity-90"
+                            style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 620 }}
                             title={a.summary}
                           >
-                            {a.ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                            {a.ok ? <Check size={12} aria-hidden /> : <X size={12} aria-hidden />}
                             {TOOL_LABELS[a.tool] ?? a.tool}
-                            {a.summary ? <span className="font-normal opacity-70">· {a.summary}</span> : null}
+                            {a.summary ? (
+                              <span style={{ fontWeight: 400, opacity: 0.7 }}>· {a.summary}</span>
+                            ) : null}
                           </p>
                         ))}
                       </div>
                     )}
-                    <p className={`text-right text-[10px] tabular-nums ${eigen ? 'chat-time-me' : 'chat-time'}`}>
+                    <p
+                      style={{
+                        margin: 0,
+                        textAlign: 'right',
+                        fontSize: 10,
+                        fontVariantNumeric: 'tabular-nums',
+                        opacity: 0.62,
+                      }}
+                    >
                       {zeitLabel(m.created_at)}
                     </p>
                   </div>
@@ -338,27 +459,53 @@ export function ChatPage() {
         })}
 
         {busy && (
-          <div className="flex justify-start">
-            <div className="flex items-center gap-2 rounded-2xl rounded-bl-md bg-cream px-4 py-2.5 text-[12px] text-ink/60">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> denkt nach …
+          <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+            <div style={{ ...blaseAssistent, display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: 'var(--muted)' }}>
+              <Loader2 size={14} className="animate-spin" aria-hidden /> denkt nach …
             </div>
           </div>
         )}
       </div>
 
       {error && (
-        <p className="mx-1 shrink-0 rounded-xl bg-danger-soft px-3 py-2 text-xs font-semibold text-danger">
-          {error}
-        </p>
+        <div
+          role="alert"
+          style={{
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            padding: '6px 6px 6px 12px',
+            borderRadius: 14,
+            background: 'var(--danger-soft)',
+            color: 'var(--danger)',
+            fontSize: 13,
+          }}
+        >
+          <span style={{ flex: 1, minWidth: 0, lineHeight: 1.45 }}>{error}</span>
+          <Knopf variante="still" onClick={() => void laden()} style={{ color: 'var(--danger)', flexShrink: 0 }}>
+            Erneut
+          </Knopf>
+        </div>
       )}
 
-      {/* Eingabezeile: eigenständige dunkle Box am unteren Rand */}
+      {/* Eingabezeile: eigene Fläche am unteren Rand, Knopf mit 44 px. */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void send(draft);
         }}
-        className="mt-1 flex shrink-0 items-end gap-2 rounded-2xl chat-input-box p-2 shadow-[0_2px_8px_rgb(15_23_42/0.12)]"
+        style={{
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'flex-end',
+          gap: 8,
+          padding: 6,
+          border: '1px solid var(--line-strong)',
+          borderRadius: 22,
+          background: 'var(--surface)',
+          boxShadow: 'var(--schatten)',
+        }}
       >
         <textarea
           ref={inputRef}
@@ -386,17 +533,34 @@ export function ChatPage() {
           rows={1}
           enterKeyHint="send"
           autoComplete="off"
+          aria-label="Nachricht an den Assistenten"
           placeholder="Frag den Assistenten …"
-          className="max-h-32 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-3 text-[12px] text-ink placeholder:text-ink/60 outline-none"
+          className="k-eingabe"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            minHeight: 44,
+            maxHeight: 160,
+            padding: '11px 12px',
+            border: 0,
+            borderRadius: 16,
+            background: 'transparent',
+            color: 'var(--ink)',
+            fontSize: 15,
+            lineHeight: 1.45,
+            resize: 'none',
+          }}
         />
-        <button
+        <Knopf
           type="submit"
+          variante="voll"
+          kreis
           disabled={busy || !draft.trim()}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] transition hover:bg-[var(--accent-hover)] disabled:opacity-40"
           aria-label="Senden"
+          style={{ flexShrink: 0 }}
         >
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUpIcon />}
-        </button>
+          {busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <ArrowUpIcon />}
+        </Knopf>
       </form>
     </div>
   );
@@ -405,7 +569,7 @@ export function ChatPage() {
 /** Pfeil nach oben im Senden-Knopf (derselbe wie im Coach-Chat). */
 function ArrowUpIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
       <path d="M12 19V5M5 12l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

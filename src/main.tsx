@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
+import './styles/koch.css';
 import { App } from './App';
 import { AuthProvider } from './lib/auth';
 import { getToken, setToken } from './lib/api';

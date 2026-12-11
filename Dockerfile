@@ -1,5 +1,7 @@
 # Build stage
 FROM node:20-alpine AS builder
+ARG APP_VERSION=2.0.0
+ARG GIT_SHA=
 WORKDIR /app
 RUN apk add --no-cache libc6-compat
 ENV NODE_OPTIONS=--max-old-space-size=4096
@@ -10,6 +12,10 @@ RUN npm run build && npm run build:server
 
 # Runtime stage
 FROM node:20-alpine
+ARG APP_VERSION=2.0.0
+ARG GIT_SHA=
+ENV APP_VERSION=$APP_VERSION
+ENV GIT_SHA=$GIT_SHA
 WORKDIR /app
 RUN apk add --no-cache libc6-compat wget
 COPY package.json package-lock.json ./

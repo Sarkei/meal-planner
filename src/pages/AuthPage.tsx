@@ -1,9 +1,19 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
 import { AlertCircle, ArrowLeft, CookingPot, Eye, EyeOff, Loader2, MailCheck } from 'lucide-react';
+import { Feld, Knopf, Skelett } from '../components/kit';
 
 type Mode = 'login' | 'register' | 'forgot';
+
+const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+const nutzenpunkte = [
+  'Gemeinsame Rezeptsammlung — nichts geht verloren',
+  'Wochenpläne im Haushalt, Einkaufsliste auf Knopfdruck',
+  'Rezepte aus einer Idee, mit Nährwerten',
+  'Favoriten, Bewertungen und Notizen',
+];
 
 export function AuthPage() {
   const { login, register } = useAuth();
@@ -18,6 +28,7 @@ export function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [resetLink, setResetLink] = useState<string | null>(null);
   const [resetMailed, setResetMailed] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,65 +68,156 @@ export function AuthPage() {
     switchMode(mode === 'login' ? 'register' : 'login');
   };
 
+  const titel =
+    mode === 'register' ? 'Konto anlegen' : mode === 'login' ? 'Willkommen zurück' : 'Passwort zurücksetzen';
+
+  const unter =
+    mode === 'register'
+      ? 'Ein Konto für den ganzen Haushalt — den Einladungscode gibst du danach ein.'
+      : mode === 'login'
+        ? 'Melde dich an, um Wochenplan und Einkaufsliste zu sehen.'
+        : 'Wir schicken dir einen Link zum Zurücksetzen — er gilt eine Stunde.';
+
   return (
-    <div className="anmeldung">
-      <div className="anmeldung__inhalt">
-        {/* Markenfläche: Desktop links, mobil ein kompakter Kopf */}
-        <aside className="marken-flaeche">
-          <div className="marken-flaeche__kopf">
-            <span className="marken-flaeche__zeichen" aria-hidden="true">
-              <CookingPot className="h-6 w-6" />
+    <div style={{ minHeight: '100dvh', background: 'var(--bg)', display: 'grid', placeItems: 'center' }}>
+      <div
+        className="min-[900px]:grid-cols-[1.04fr_0.96fr] min-[900px]:items-center min-[900px]:gap-12"
+        style={{
+          width: '100%',
+          maxWidth: 1080,
+          margin: '0 auto',
+          padding: '24px 16px 32px',
+          display: 'grid',
+          gap: 22,
+          alignContent: 'center',
+        }}
+      >
+        {/* Markenbühne: ab 900 px mit Claim, Nutzenpunkten und Wochenvorschau.
+            Darunter bleibt ein knapper Kopf mit Verlaufszeichen stehen. */}
+        <aside style={{ display: 'grid', gap: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span
+              aria-hidden="true"
+              style={{
+                display: 'grid',
+                placeItems: 'center',
+                width: 44,
+                height: 44,
+                flexShrink: 0,
+                borderRadius: 14,
+                background: 'var(--verlauf-marke)',
+                color: 'var(--on-accent)',
+                boxShadow: 'var(--schatten-sm)',
+              }}
+            >
+              <CookingPot size={22} />
             </span>
-            <span className="marken-flaeche__wortmarke">
-              <span className="marken-flaeche__name">Meal Planner</span>
-              <span className="marken-flaeche__unter">Gemeinsam planen</span>
+            <span style={{ display: 'grid', gap: 1, minWidth: 0 }}>
+              <span style={{ fontSize: 17, fontWeight: 660, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+                Meal Planner
+              </span>
+              <span style={{ fontSize: 12, color: 'var(--muted)' }}>Gemeinsam planen</span>
             </span>
           </div>
 
-          <div className="marken-flaeche__text">
-            <h1 className="marken-flaeche__claim">
+          <div className="hidden min-[900px]:grid" style={{ gap: 22 }}>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 'clamp(30px, 3.4vw, 46px)',
+                fontWeight: 670,
+                letterSpacing: '-0.045em',
+                lineHeight: 1.03,
+              }}
+            >
               Die Woche essen,
               <br />
-              nicht verplanen.
+              <span className="k-verlauf">nicht verplanen.</span>
             </h1>
-            <ul className="marken-flaeche__punkte">
-              <li>Gemeinsame Rezeptsammlung — nichts geht verloren</li>
-              <li>Wochenpläne im Haushalt, Einkaufsliste auf Knopfdruck</li>
-              <li>Rezepte aus einer Idee, mit Nährwerten</li>
-              <li>Favoriten, Bewertungen und Notizen</li>
-            </ul>
-          </div>
 
-          {/* Wochenvorschau als Raster — reines CSS, keine Bilddatei */}
-          <div className="wochen-vorschau" aria-hidden="true">
-            <div className="wochen-vorschau__kopf">
-              <span>Diese Woche</span>
-              <span className="wochen-vorschau__pill">7 Tage geplant</span>
-            </div>
-            <div className="wochen-vorschau__tage">
-              {['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((tag, i) => (
-                <div key={tag} className="wochen-vorschau__tag">
-                  <span className="wochen-vorschau__label">{tag}</span>
+            <ul style={{ display: 'grid', gap: 10, margin: 0, padding: 0, listStyle: 'none' }}>
+              {nutzenpunkte.map((punkt) => (
+                <li
+                  key={punkt}
+                  style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 13.5, lineHeight: 1.5 }}
+                >
                   <span
-                    className={`wochen-vorschau__feld${i % 4 === 3 ? ' wochen-vorschau__feld--leer' : ''}`}
+                    aria-hidden="true"
+                    style={{
+                      marginTop: 7,
+                      width: 6,
+                      height: 6,
+                      flexShrink: 0,
+                      borderRadius: 3,
+                      background: 'var(--verlauf-held)',
+                    }}
                   />
-                </div>
+                  <span style={{ color: 'var(--muted)' }}>{punkt}</span>
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
 
-          <p className="marken-flaeche__fuss">Selbst gehostet — deine Daten bleiben bei dir.</p>
+            {/* Wochenvorschau als Raster — reines CSS, keine Bilddatei */}
+            <div className="k-karte" style={{ padding: 16 }} aria-hidden="true">
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  marginBottom: 12,
+                }}
+              >
+                <span style={{ fontSize: 12, fontWeight: 620, color: 'var(--muted)' }}>Diese Woche</span>
+                <span className="k-badge k-badge--akzent">7 Tage geplant</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6 }}>
+                {WOCHENTAGE.map((tag, i) => (
+                  <div key={tag} style={{ display: 'grid', gap: 6, justifyItems: 'center' }}>
+                    <span style={{ fontSize: 10.5, color: 'var(--muted)' }}>{tag}</span>
+                    <span
+                      style={{
+                        display: 'block',
+                        width: '100%',
+                        height: 30,
+                        borderRadius: 8,
+                        border: i % 4 === 3 ? '1px dashed var(--line-strong)' : '1px solid transparent',
+                        background: i % 4 === 3 ? 'transparent' : 'var(--accent-soft)',
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <p style={{ margin: 0, fontSize: 11.5, color: 'var(--muted)' }}>
+              Selbst gehostet — deine Daten bleiben bei dir.
+            </p>
+          </div>
         </aside>
 
-        <section className="anmeldung__karte" aria-label="Anmeldung">
+        {/* Formkarte: dieselbe Fläche für Anmelden, Registrieren und Zurücksetzen. */}
+        <section
+          aria-label="Anmeldung"
+          style={{
+            display: 'grid',
+            gap: 16,
+            padding: 24,
+            border: '1px solid var(--kante)',
+            borderRadius: 'var(--radius-lg)',
+            background: 'var(--surface)',
+            boxShadow: 'var(--schatten)',
+          }}
+        >
           {mode !== 'forgot' ? (
-            <div className="auth-tabs" role="tablist" aria-label="Anmelden oder registrieren">
+            <div className="k-segment" role="tablist" aria-label="Anmelden oder registrieren">
               <button
                 type="button"
                 role="tab"
                 aria-selected={mode === 'login'}
                 tabIndex={mode === 'login' ? 0 : -1}
-                className="auth-tab"
+                className="k-segment__knopf"
+                style={{ minHeight: 44 }}
                 onClick={() => switchMode('login')}
                 onKeyDown={tabKeys}
               >
@@ -127,7 +229,8 @@ export function AuthPage() {
                   role="tab"
                   aria-selected={mode === 'register'}
                   tabIndex={mode === 'register' ? 0 : -1}
-                  className="auth-tab"
+                  className="k-segment__knopf"
+                  style={{ minHeight: 44 }}
                   onClick={() => switchMode('register')}
                   onKeyDown={tabKeys}
                 >
@@ -136,73 +239,56 @@ export function AuthPage() {
               )}
             </div>
           ) : (
-            <button type="button" className="auth-zurueck" onClick={() => switchMode('login')}>
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Zurück zur Anmeldung
-            </button>
+            <div>
+              <Knopf variante="still" onClick={() => switchMode('login')}>
+                <ArrowLeft size={16} aria-hidden="true" /> Zurück zur Anmeldung
+              </Knopf>
+            </div>
           )}
 
-          <form onSubmit={submit} className="auth-form">
-            <div className="auth-form__kopf">
-              <h2 className="auth-form__titel">
-                {mode === 'register'
-                  ? 'Konto anlegen'
-                  : mode === 'login'
-                    ? 'Willkommen zurück'
-                    : 'Passwort zurücksetzen'}
+          <form ref={formRef} onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
+            <div style={{ display: 'grid', gap: 4 }}>
+              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 660, letterSpacing: '-0.03em', lineHeight: 1.15 }}>
+                {titel}
               </h2>
-              <p className="auth-form__unter">
-                {mode === 'register'
-                  ? 'Ein Konto für den ganzen Haushalt — den Einladungscode gibst du danach ein.'
-                  : mode === 'login'
-                    ? 'Melde dich an, um Wochenplan und Einkaufsliste zu sehen.'
-                    : 'Wir schicken dir einen Link zum Zurücksetzen — er gilt eine Stunde.'}
-              </p>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted)' }}>{unter}</p>
             </div>
 
             {mode === 'register' && (
-              <div>
-                <label className="label" htmlFor="name">
-                  Name
-                </label>
-                <input
-                  id="name"
-                  className="input"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Vor- und Nachname"
-                  required
-                  minLength={2}
-                  autoComplete="name"
-                />
-              </div>
+              <Feld
+                label="Name"
+                id="name"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Vor- und Nachname"
+                required
+                minLength={2}
+                autoComplete="name"
+              />
             )}
 
-            <div>
-              <label className="label" htmlFor="email">
-                E-Mail
-              </label>
-              <input
-                id="email"
-                type="email"
-                className="input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@beispiel.de"
-                required
-                autoComplete="email"
-              />
-            </div>
+            <Feld
+              label="E-Mail"
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@beispiel.de"
+              required
+              autoComplete="email"
+            />
 
             {mode !== 'forgot' && (
-              <div>
-                <label className="label" htmlFor="password">
+              <div className="k-feld">
+                <label className="k-label" htmlFor="password">
                   Passwort
                 </label>
-                <div className="auth-feld">
+                <div style={{ position: 'relative' }}>
                   <input
                     id="password"
                     type={zeigePasswort ? 'text' : 'password'}
-                    className="input"
+                    className="k-eingabe"
+                    style={{ paddingRight: 52 }}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === 'register' ? 'mindestens 8 Zeichen' : '••••••••'}
@@ -210,55 +296,116 @@ export function AuthPage() {
                     minLength={mode === 'register' ? 8 : 1}
                     autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                   />
-                  <button
-                    type="button"
-                    className="auth-feld__auge"
+                  <Knopf
+                    variante="still"
+                    kreis
                     onClick={() => setZeigePasswort((v) => !v)}
                     aria-label={zeigePasswort ? 'Passwort verbergen' : 'Passwort anzeigen'}
                     aria-pressed={zeigePasswort}
+                    style={{ position: 'absolute', right: 1, top: '50%', transform: 'translateY(-50%)' }}
                   >
-                    {zeigePasswort ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+                    {zeigePasswort ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+                  </Knopf>
                 </div>
               </div>
             )}
 
+            {/* Zustand: Fehler — Klartext in --danger, mit Weg zum erneuten Versuch. */}
             {error && (
-              <p className="auth-fehler" role="alert">
-                <AlertCircle className="h-4 w-4" aria-hidden="true" />
-                <span>{error}</span>
-              </p>
-            )}
-
-            {mode === 'forgot' && resetMailed && (
-              <p className="auth-info">
-                <MailCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                Wenn es ein Konto gibt, ist die Mail unterwegs. Der Link gilt eine Stunde.
-              </p>
-            )}
-
-            {mode === 'forgot' && resetLink && (
-              <div className="auth-info auth-info--link">
-                <p>Kein Mailversand eingerichtet — hier ist der Link:</p>
-                <a href={resetLink}>{resetLink}</a>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                <AlertCircle size={16} aria-hidden="true" style={{ marginTop: 2, flexShrink: 0, color: 'var(--danger)' }} />
+                <p role="alert" style={{ margin: 0, flex: 1, minWidth: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--danger)' }}>
+                  {error}
+                </p>
+                <Knopf
+                  variante="still"
+                  onClick={() => formRef.current?.requestSubmit()}
+                  disabled={busy}
+                  style={{ flexShrink: 0, color: 'var(--danger)' }}
+                >
+                  Erneut
+                </Knopf>
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary auth-knopf" disabled={busy}>
-              {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {/* Zustand: lädt — Skelett dort, wo gleich die Antwort steht. */}
+            {mode === 'forgot' && busy && (
+              <div style={{ display: 'grid', gap: 8 }} aria-hidden="true">
+                <Skelett hoehe={12} breite="72%" />
+                <Skelett hoehe={12} breite="48%" />
+              </div>
+            )}
+
+            {/* Zustand: leer — die Mail ist raus, der nächste Schritt steht daneben. */}
+            {mode === 'forgot' && !busy && resetMailed && (
+              <div style={{ display: 'grid', gap: 10 }}>
+                <p style={{ margin: 0, display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, lineHeight: 1.5 }}>
+                  <MailCheck size={16} aria-hidden="true" style={{ marginTop: 2, flexShrink: 0, color: 'var(--accent)' }} />
+                  <span>Wenn es ein Konto gibt, ist die Mail unterwegs. Der Link gilt eine Stunde.</span>
+                </p>
+                <div className="k-reihe">
+                  <Knopf onClick={() => formRef.current?.requestSubmit()} disabled={busy || !email}>
+                    Erneut senden
+                  </Knopf>
+                  <Knopf variante="still" onClick={() => switchMode('login')}>
+                    Zur Anmeldung
+                  </Knopf>
+                </div>
+              </div>
+            )}
+
+            {mode === 'forgot' && resetLink && (
+              <div
+                style={{
+                  display: 'grid',
+                  gap: 6,
+                  padding: '12px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--surface-2)',
+                  border: '1px solid var(--line)',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)' }}>
+                  Kein Mailversand eingerichtet — hier ist der Link:
+                </p>
+                <a
+                  href={resetLink}
+                  style={{ color: 'var(--accent-ink)', fontSize: 12.5, wordBreak: 'break-all', textUnderlineOffset: 3 }}
+                >
+                  {resetLink}
+                </a>
+              </div>
+            )}
+
+            <Knopf
+              type="submit"
+              variante="voll"
+              disabled={busy}
+              style={{ width: '100%', minHeight: 46, marginTop: 2 }}
+            >
+              {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
               {mode === 'register' ? 'Konto erstellen' : mode === 'login' ? 'Anmelden' : 'Link anfordern'}
-            </button>
+            </Knopf>
 
             {mode === 'login' && (
-              <div className="auth-form__fuss">
-                <button type="button" className="auth-link" onClick={() => switchMode('forgot')}>
+              <div>
+                <Knopf variante="still" onClick={() => switchMode('forgot')} style={{ paddingLeft: 0 }}>
                   Passwort vergessen?
-                </button>
+                </Knopf>
               </div>
             )}
           </form>
 
-          <p className="auth-hinweis">
+          <p
+            style={{
+              margin: 0,
+              paddingTop: 14,
+              borderTop: '1px solid var(--line)',
+              fontSize: 11.5,
+              lineHeight: 1.55,
+              color: 'var(--muted)',
+            }}
+          >
             Nach der Registrierung legst du im Tab „Haushalt" einen eigenen an oder trittst mit einem
             Einladungscode bei. Alle Rezepte der Sammlung sind für alle sichtbar.
           </p>

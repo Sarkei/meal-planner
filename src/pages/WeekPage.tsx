@@ -13,7 +13,6 @@ import {
   Sparkles,
   Trash2,
   UtensilsCrossed,
-  X,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { addDays, api, formatDayMonth, formatWeekLabel, mondayOf, toYmd } from '../lib/api';
@@ -22,10 +21,27 @@ import { useHouseholdEvents } from '../lib/useHouseholdEvents';
 import { Modal } from '../components/Modal';
 import { PlanWeekModal } from '../components/PlanWeekModal';
 import { LeerZustand } from '../design/LeerZustand';
+import { Badge, Karte, Knopf, Segment, Skelett } from '../components/kit';
 
 const EMPTY_DAYS: PlanEntry[][] = [[], [], [], [], [], [], []];
 
 type DropTarget = { dayIndex: number; index: number } | null;
+
+function slotLabel(slot: unknown): string | null {
+  return SLOTS.find((x) => x.id === String(slot ?? ''))?.label ?? null;
+}
+
+function metaZeile(entry: PlanEntry): string {
+  return (
+    [
+      entry.prepMinutes ? `${entry.prepMinutes} min` : '',
+      entry.servings ? `${entry.servings} Port.` : '',
+      entry.nutrition?.kcal ? `${Math.round(Number(entry.nutrition.kcal))} kcal` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ') || 'ohne Angaben'
+  );
+}
 
 export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
   const { activeHousehold, settings } = useAuth();
@@ -83,9 +99,15 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
     [byDay],
   );
 
+  const [confirmClear, setConfirmClear] = useState(false);
+  /** Planungsdialog aus der Wochenübersicht heraus. */
+  const [planModal, setPlanModal] = useState(false);
+  /** Rückmeldung nach dem Planen (kurz oben eingeblendet). */
+  const [hinweis, setHinweis] = useState<string | null>(null);
+
   if (!activeHousehold) {
     return (
-      <div className="card p-4">
+      <Karte>
         <LeerZustand
           motiv="kueche"
           frei
@@ -94,15 +116,9 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
           schritte={['Haushalt anlegen', 'Einladungscode teilen', 'Gemeinsam planen']}
           aktion={{ label: 'Haushalt anlegen', onClick: () => window.location.assign('#/household') }}
         />
-      </div>
+      </Karte>
     );
   }
-
-  const [confirmClear, setConfirmClear] = useState(false);
-  /** Planungsdialog aus der Wochenübersicht heraus. */
-  const [planModal, setPlanModal] = useState(false);
-  /** Rückmeldung nach dem Planen (kurz oben eingeblendet). */
-  const [hinweis, setHinweis] = useState<string | null>(null);
 
   const clearWeek = async () => {
     setBusy(true);
@@ -212,89 +228,139 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
     moveEntry(id, dayIndex, target);
   };
 
+  const heuteIndex = (new Date().getDay() + 6) % 7;
+  const geplant = plan?.entries.length ?? 0;
+  const belegteTage = byDay.filter((eintraege) => eintraege.length > 0).length;
+  const kcalSchnitt = kcalPerDay.filter((wert) => wert > 0);
+  const kcalProTag = kcalSchnitt.length
+    ? Math.round(kcalSchnitt.reduce((sum, wert) => sum + wert, 0) / kcalSchnitt.length)
+    : 0;
+
   return (
-    <div className="space-y-4">
-      <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="label !mb-0">Woche · {activeHousehold.name}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-1">
-            <button className="grid h-11 w-11 place-items-center rounded-lg hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Vorherige Woche">
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            {/*
-             * Markierung der laufenden Woche: nur die Farbe des Datums.
-             *
-             * Vorher gab es zusätzlich einen Punkt davor und den Text „diese
-             * Woche" daneben — beides war doppelt zur Farbe und machte die Zeile
-             * voll. Tim will ausschließlich die farbliche Hervorhebung.
-             */}
-            <span
-              className={`font-display text-lg font-bold ${istAktuelleWoche ? 'text-leaf' : ''}`}
-            >
-              {formatWeekLabel(weekStart)}
-            </span>
-            <button className="grid h-11 w-11 place-items-center rounded-lg hover:bg-ink/5" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Nächste Woche">
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            {!istAktuelleWoche && (
-              <button className="btn btn-ghost btn-sm ml-1 text-[11px]" onClick={() => setWeekStart(mondayOf(new Date()))}>
-                Zur aktuellen Woche
-              </button>
-            )}
-          </div>
+    <div style={{ display: 'grid', gap: 16 }}>
+      <section className="k-held k-kante">
+        <div className="k-held__label">
+          {istAktuelleWoche ? 'Diese Woche' : formatWeekLabel(weekStart)}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn btn-ghost" onClick={() => window.location.assign('#/shopping')}>
-            <ClipboardList className="h-4 w-4" /> Einkaufsliste
-          </button>
-          {/* Direkt aus der Woche planen — Wünsche und Ersetzen/Hinzufügen im Dialog. */}
-          <button className="btn btn-primary" onClick={() => setPlanModal(true)}>
-            <Sparkles className="h-4 w-4" /> Woche planen
-          </button>
-          {plan && plan.entries.length > 0 && (
-            <button
-              className="btn btn-ghost text-clay"
-              onClick={() => setConfirmClear(true)}
-              title="Alle Einträge dieser Woche entfernen"
-            >
-              <Trash2 className="h-4 w-4" /> Woche leeren
-            </button>
-          )}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 14 }}>
+          <span className="k-held__zahl">{geplant}</span>
+          <span className="k-held__neben" style={{ paddingBottom: 6 }}>
+            {geplant === 1 ? 'Gericht geplant' : 'Gerichte geplant'} · {belegteTage} von 7 Tagen belegt
+            {kcalProTag ? ` · ≈ ${kcalProTag} kcal pro Tag` : ''}
+          </span>
         </div>
+        <div className="k-reihe" style={{ marginTop: 16 }}>
+          <Knopf variante="voll" onClick={() => setPlanModal(true)}>
+            <Sparkles size={16} aria-hidden /> Woche planen
+          </Knopf>
+          <Knopf onClick={() => window.location.assign('#/shopping')}>
+            <ClipboardList size={16} aria-hidden /> Einkaufsliste
+          </Knopf>
+          {plan && plan.entries.length > 0 ? (
+            <Knopf variante="still" onClick={() => setConfirmClear(true)} title="Alle Einträge dieser Woche entfernen">
+              <Trash2 size={16} aria-hidden /> Woche leeren
+            </Knopf>
+          ) : null}
+        </div>
+      </section>
+
+      <div className="k-tageskopf">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button
+            type="button"
+            className="k-ikon"
+            onClick={() => setWeekStart(addDays(weekStart, -7))}
+            aria-label="Vorherige Woche"
+          >
+            <ChevronLeft size={17} aria-hidden />
+          </button>
+          <span
+            className="k-abschnitt__titel"
+            style={{ color: istAktuelleWoche ? 'var(--accent-ink)' : undefined, fontSize: 14 }}
+          >
+            {formatWeekLabel(weekStart)}
+          </span>
+          <button
+            type="button"
+            className="k-ikon"
+            onClick={() => setWeekStart(addDays(weekStart, 7))}
+            aria-label="Nächste Woche"
+          >
+            <ChevronRight size={17} aria-hidden />
+          </button>
+          {!istAktuelleWoche ? (
+            <Knopf variante="still" klein onClick={() => setWeekStart(mondayOf(new Date()))}>
+              Zur aktuellen Woche
+            </Knopf>
+          ) : null}
+        </div>
+        {!istAktuelleWoche ? <Badge>andere Woche</Badge> : <Badge ton="akzent">laufende Woche</Badge>}
       </div>
 
-      {swapSource && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-leaf/30 bg-leaf-soft px-3 py-2 text-xs font-semibold text-leaf">
-          <ArrowLeftRight className="h-4 w-4" />
-          <span>„{swapSource.title}“ tauschen — jetzt das Zielgericht antippen.</span>
-          <button className="ml-auto rounded-lg border border-leaf/40 px-2 py-1" onClick={() => setSwapSource(null)}>
+      {swapSource ? (
+        <div className="k-hinweis" role="status">
+          <ArrowLeftRight size={16} aria-hidden />
+          <span>„{swapSource.title}" tauschen — jetzt das Zielgericht antippen.</span>
+          <Knopf variante="still" klein onClick={() => setSwapSource(null)} style={{ marginLeft: 'auto' }}>
             Abbrechen
-          </button>
+          </Knopf>
         </div>
-      )}
-      {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm font-medium text-danger">{error}</p>}
-      {confirmClear && (
-        <div className="card flex flex-col gap-3 border-danger/30 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-medium text-ink/70">
+      ) : null}
+
+      {hinweis ? (
+        <div className="k-hinweis" role="status">
+          <Sparkles size={16} aria-hidden />
+          <span>{hinweis}</span>
+          <Knopf variante="still" klein onClick={() => setHinweis(null)} style={{ marginLeft: 'auto' }}>
+            Schließen
+          </Knopf>
+        </div>
+      ) : null}
+
+      {error ? (
+        <div className="k-fehler" role="alert">
+          {error}{' '}
+          <Knopf variante="still" klein onClick={() => void load()} style={{ marginLeft: 6 }}>
+            Erneut
+          </Knopf>
+        </div>
+      ) : null}
+
+      {confirmClear ? (
+        <Karte style={{ borderColor: 'color-mix(in srgb, var(--danger) 35%, var(--line))' }}>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--ink)' }}>
             Alle {plan?.entries.length ?? 0} Einträge dieser Woche entfernen? Die Rezepte bleiben in der Sammlung.
           </p>
-          <div className="flex gap-2">
-            <button className="btn btn-ghost" onClick={() => setConfirmClear(false)} disabled={busy}>
+          <div className="k-reihe" style={{ marginTop: 12 }}>
+            <Knopf variante="still" onClick={() => setConfirmClear(false)} disabled={busy}>
               Abbrechen
-            </button>
-            <button className="btn bg-clay text-on-accent hover:bg-clay/90" onClick={() => void clearWeek()} disabled={busy}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} Woche leeren
-            </button>
+            </Knopf>
+            <Knopf
+              onClick={() => void clearWeek()}
+              disabled={busy}
+              style={{ background: 'var(--danger)', borderColor: 'transparent', color: '#fff' }}
+            >
+              {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Trash2 size={15} aria-hidden />}
+              Woche leeren
+            </Knopf>
           </div>
-        </div>
-      )}
+        </Karte>
+      ) : null}
 
       {loading ? (
-        <div className="card flex items-center justify-center gap-2 p-10 text-sm text-ink/60">
-          <Loader2 className="h-4 w-4 animate-spin" /> Woche wird geladen …
+        <div style={{ display: 'grid', gap: 12 }} aria-busy="true" aria-label="Woche wird geladen">
+          {[0, 1, 2].map((i) => (
+            <Karte key={i}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
+                <Skelett hoehe={16} breite={120} />
+                <Skelett hoehe={26} breite={72} radius={999} />
+              </div>
+              <Skelett hoehe={56} breite="100%" radius={10} />
+            </Karte>
+          ))}
         </div>
       ) : (
-        <div className="w-full space-y-3">
+        <div style={{ display: 'grid', gap: 12 }}>
           {WEEKDAYS.map((day, dayIndex) => {
             const isToday = addDays(weekStart, dayIndex) === toYmd(new Date());
             const entries = byDay[dayIndex];
@@ -302,14 +368,9 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
             return (
               <section
                 key={day}
-                /*
-                 * Heute bekommt eine eigene Kante und eine Fläche, die sich vom
-                 * Kartenweiß abhebt — vorher war es nur das Wort „heute" neben
-                 * dem Datum, zwischen sieben gleich aussehenden Tagen kaum zu finden.
-                 */
-                className={`card p-4 transition ${
-                  isToday ? 'border-leaf/45 bg-leaf-soft/25 ring-1 ring-leaf/20' : ''
-                } ${isDropDay ? 'ring-2 ring-leaf/40' : ''}`}
+                className={`k-karte k-tageskarte${isToday ? ' k-tageskarte--heute' : ''}${
+                  isDropDay ? ' k-tageskarte--ziel' : ''
+                }`}
                 onDragOver={(e) => {
                   if (!dragRef.current) return;
                   e.preventDefault();
@@ -327,60 +388,83 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                   handleDrop(dayIndex);
                 }}
               >
-                <header className="mb-2 flex items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                    <h2 className={`font-display text-base font-bold ${isToday ? 'text-leaf-strong' : ''}`}>{day}</h2>
-                    <span className="text-[11.5px] text-ink/70">{formatDayMonth(addDays(weekStart, dayIndex))}</span>
-                    {isToday && (
-                      <span className="rounded-full bg-leaf px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em] text-on-accent">
-                        heute
-                      </span>
-                    )}
+                <header className="k-tageskopf">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 8 }}>
+                    <h2
+                      style={{
+                        margin: 0,
+                        fontSize: 16,
+                        fontWeight: 640,
+                        color: isToday ? 'var(--accent-ink)' : undefined,
+                      }}
+                    >
+                      {day}
+                    </h2>
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                      {formatDayMonth(addDays(weekStart, dayIndex))}
+                    </span>
+                    {isToday ? <span className="k-tag">heute</span> : null}
                   </div>
-                  <div className="flex items-center gap-2">
-                    {kcalPerDay[dayIndex] > 0 && (
-                      <span className="text-[11px] font-semibold text-ink/65">≈ {Math.round(kcalPerDay[dayIndex])} kcal</span>
-                    )}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    {kcalPerDay[dayIndex] > 0 ? (
+                      <span className="k-eintrag__meta">≈ {Math.round(kcalPerDay[dayIndex])} kcal</span>
+                    ) : null}
                     <button
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/15 text-ink/60 transition hover:border-leaf hover:text-leaf disabled:opacity-40"
+                      type="button"
+                      className="k-ikon"
                       onClick={() => setReplanDay(dayIndex)}
                       disabled={busy}
                       aria-label={`${day} neu planen`}
                       title={`${day} mit der KI neu planen`}
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
+                      <RefreshCw size={15} aria-hidden />
                     </button>
                     <button
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/15 text-leaf-strong transition hover:border-leaf hover:bg-leaf-soft"
+                      type="button"
+                      className="k-ikon"
                       onClick={() => setPickerDay(dayIndex)}
                       aria-label={`Rezept zu ${day} hinzufügen`}
                       title={`Rezept zu ${day} hinzufügen`}
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus size={17} aria-hidden />
                     </button>
                   </div>
                 </header>
 
                 {entries.length === 0 ? (
                   <button
+                    type="button"
                     onClick={() => setPickerDay(dayIndex)}
                     aria-label={`Rezept zu ${day} hinzufügen — noch nichts geplant`}
-                    className={`flex min-h-[64px] w-full items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-4 text-xs font-semibold transition ${
-                      isDropDay ? 'border-leaf bg-leaf-soft/40 text-leaf-strong' : 'border-ink/25 text-ink/70 hover:border-leaf/50 hover:text-leaf-strong'
-                    }`}
+                    style={{
+                      display: 'flex',
+                      minHeight: 64,
+                      width: '100%',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 8,
+                      borderRadius: 10,
+                      border: '1px dashed var(--line-strong)',
+                      background: 'transparent',
+                      color: 'var(--muted)',
+                      font: 'inherit',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
                   >
-                    <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
-                    <span aria-hidden="true" className="hidden sm:inline">Noch nichts geplant — antippen</span>
-                    <span aria-hidden="true" className="sm:hidden">Hinzufügen</span>
+                    <UtensilsCrossed size={16} aria-hidden />
+                    Noch nichts geplant — antippen
                   </button>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
                     {entries.map((entry, index) => {
                       const isDragging = draggingId === entry.id;
                       const showLineBefore = dropTarget?.dayIndex === dayIndex && dropTarget.index === index;
+                      const slot = slotLabel(entry.slot);
                       return (
                         <li key={entry.id}>
-                          {showLineBefore && <div className="mb-1 h-0.5 rounded-full bg-leaf" />}
+                          {showLineBefore ? <div className="k-falllinie" /> : null}
                           <div
                             draggable
                             onDragStart={(e) => {
@@ -407,160 +491,93 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
                               e.stopPropagation();
                               handleDrop(dayIndex, dropTarget?.index ?? index);
                             }}
-                            className={`group rounded-xl border border-ink/10 bg-surface px-2 py-2 transition ${
-                              isDragging ? 'opacity-40' : 'hover:border-leaf/40'
-                            }`}
+                            className={`k-eintrag${isDragging ? ' k-eintrag--ziehen' : ''}`}
                           >
-                            {/*
-                             * Aufbau: mobil zwei Zeilen, ab `sm` eine.
-                             *
-                             * Vorher stand alles nebeneinander — Name, Tauschen,
-                             * Pfeile, Abend-Tag und „Entfernen". Auf einem Handy
-                             * blieben dem Namen dadurch ~90 px, der Rest wurde
-                             * abgeschnitten („Rinderhac…"). Jetzt bekommt der Name
-                             * die volle Breite und darf auf zwei Zeilen umbrechen;
-                             * Tag und Knöpfe stehen darunter.
-                             */}
-                            <div className="flex items-start gap-2">
-                              <span className="mt-0.5 cursor-grab text-ink/65 active:cursor-grabbing" title="Ziehen zum Sortieren">
-                                <GripVertical className="h-4 w-4" />
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                              <span className="k-griff" title="Ziehen zum Sortieren" aria-hidden>
+                                <GripVertical size={16} />
                               </span>
-
-                              <div className="min-w-0 flex-1">
+                              <div style={{ minWidth: 0, flex: 1, display: 'grid', gap: 2 }}>
                                 {entry.recipeId ? (
                                   <button
-                                    className="block w-full text-left text-sm font-semibold leading-snug hover:text-leaf line-clamp-2 sm:truncate"
-                                    onClick={() => window.location.assign(`#/recipe/${entry.recipeId}?from=week&week=${weekStart}`)}
+                                    type="button"
+                                    className="k-eintrag__titel"
+                                    onClick={() =>
+                                      window.location.assign(
+                                        `#/recipe/${entry.recipeId}?from=week&week=${weekStart}`,
+                                      )
+                                    }
                                     title={entry.title}
                                   >
                                     {entry.title}
                                   </button>
                                 ) : (
-                                  <p className="text-sm font-semibold leading-snug line-clamp-2 sm:truncate">{entry.title}</p>
+                                  <span className="k-eintrag__titel" style={{ cursor: 'default' }}>
+                                    {entry.title}
+                                  </span>
                                 )}
-                                <p className="mt-0.5 text-[11px] text-ink/65">
-                                  {[
-                                    entry.prepMinutes ? `${entry.prepMinutes} min` : '',
-                                    entry.servings ? `${entry.servings} Port.` : '',
-                                    entry.nutrition?.kcal ? `${Math.round(Number(entry.nutrition.kcal))} kcal` : '',
-                                  ]
-                                    .filter(Boolean)
-                                    .join(' · ') || 'ohne Angaben'}
-                                </p>
-                              </div>
-
-                              {/* Ab `sm` bleiben die Bedienelemente rechts in der Zeile */}
-                              <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
-                                {(() => {
-                                  const slotLabel =
-                                    SLOTS.find((x) => x.id === String(entry.slot ?? ''))?.label ?? null;
-                                  return slotLabel ? (
-                                    <span className="shrink-0 rounded-full bg-leaf-soft px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-leaf">
-                                      {slotLabel}
-                                    </span>
-                                  ) : null;
-                                })()}
-                                <button
-                                  className={`rounded p-1 transition ${
-                                    swapSource?.id === entry.id
-                                      ? 'bg-leaf-soft text-leaf ring-1 ring-leaf'
-                                      : swapSource
-                                        ? 'text-ink/65 hover:text-leaf'
-                                        : 'text-ink/65 hover:text-leaf'
-                                  }`}
-                                  onClick={() => onSwapClick(entry)}
-                                  aria-label={`${entry.title} tauschen`}
-                                  title="Mit einem anderen Gericht tauschen: hier tippen, dann das Ziel wählen"
-                                >
-                                  <ArrowLeftRight className="h-3.5 w-3.5" />
-                                </button>
-                                <div className="flex flex-col gap-0.5">
-                                  <button
-                                    className="rounded p-0.5 text-ink/65 disabled:opacity-20"
-                                    onClick={() => nudge(entry, -1)}
-                                    disabled={index === 0}
-                                    aria-label="Nach oben"
-                                  >
-                                    <ChevronUp className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    className="rounded p-0.5 text-ink/65 disabled:opacity-20"
-                                    onClick={() => nudge(entry, 1)}
-                                    disabled={index === entries.length - 1}
-                                    aria-label="Nach unten"
-                                  >
-                                    <ChevronDown className="h-3.5 w-3.5" />
-                                  </button>
-                                </div>
-                                <button
-                                  className="flex items-center gap-1 rounded-lg border border-ink/10 px-2 py-1.5 text-ink/65 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
-                                  onClick={() => void removeEntry(entry)}
-                                  disabled={busy}
-                                  aria-label="Aus dem Tag entfernen"
-                                  title="Aus dem Tag entfernen"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                  <span className="text-[11px] font-semibold">Entfernen</span>
-                                </button>
+                                <span className="k-eintrag__meta">{metaZeile(entry)}</span>
                               </div>
                             </div>
 
-                            {/*
-                             * Mobil unter dem Namen: erst der Tag (Tageszeit), dann
-                             * zwei gleich hohe Knöpfe über die volle Breite —
-                             * „Tauschen" links, „Entfernen" rechts.
-                             *
-                             * Die Hoch/Runter-Pfeile sind hier weg: Auf dem Handy
-                             * standen sie zwischen Tag und Papierkorb und machten die
-                             * Reihe eng, ohne dass man sie ohne Erklärung verstand.
-                             * Sortiert wird weiter per Ziehen (Desktop) — und die
-                             * Reihenfolge innerhalb eines Tages ist auf dem Handy
-                             * selten das Thema.
-                             */}
-                            <div className="mt-1.5 space-y-1.5 pl-6 sm:hidden">
-                              {(() => {
-                                const slotLabel =
-                                  SLOTS.find((x) => x.id === String(entry.slot ?? ''))?.label ?? null;
-                                return slotLabel ? (
-                                  <span className="inline-block rounded-full bg-leaf-soft px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-leaf">
-                                    {slotLabel}
-                                  </span>
-                                ) : null;
-                              })()}
-                              <div className="flex gap-1.5">
-                                <button
-                                  className={`flex h-9 flex-[3] items-center justify-center gap-1.5 rounded-lg border text-[11.5px] font-semibold transition ${
-                                    swapSource?.id === entry.id
-                                      ? 'border-leaf bg-leaf-soft text-leaf'
-                                      : 'border-ink/10 text-ink/60 hover:border-leaf/40 hover:text-leaf'
-                                  }`}
-                                  onClick={() => onSwapClick(entry)}
-                                  aria-label={`${entry.title} tauschen`}
-                                >
-                                  <ArrowLeftRight className="h-3.5 w-3.5" /> Tauschen
-                                </button>
-                                <button
-                                  className="flex h-9 flex-[2] items-center justify-center gap-1.5 rounded-lg border border-ink/10 text-[11.5px] font-semibold text-ink/60 transition hover:border-danger/30 hover:bg-danger-soft hover:text-clay disabled:opacity-40"
-                                  onClick={() => void removeEntry(entry)}
-                                  disabled={busy}
-                                  aria-label="Aus dem Tag entfernen"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" /> Entfernen
-                                </button>
-                              </div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
+                              {slot ? <span className="k-tag">{slot}</span> : null}
+                              <button
+                                type="button"
+                                className="k-ikon"
+                                onClick={() => onSwapClick(entry)}
+                                aria-label={`${entry.title} tauschen`}
+                                title="Mit einem anderen Gericht tauschen"
+                                style={
+                                  swapSource?.id === entry.id
+                                    ? { borderColor: 'var(--accent)', background: 'var(--accent-soft)', color: 'var(--accent-ink)' }
+                                    : undefined
+                                }
+                              >
+                                <ArrowLeftRight size={15} aria-hidden />
+                              </button>
+                              <button
+                                type="button"
+                                className="k-ikon"
+                                onClick={() => nudge(entry, -1)}
+                                disabled={index === 0}
+                                aria-label="Nach oben"
+                              >
+                                <ChevronUp size={15} aria-hidden />
+                              </button>
+                              <button
+                                type="button"
+                                className="k-ikon"
+                                onClick={() => nudge(entry, 1)}
+                                disabled={index === entries.length - 1}
+                                aria-label="Nach unten"
+                              >
+                                <ChevronDown size={15} aria-hidden />
+                              </button>
+                              <button
+                                type="button"
+                                className="k-ikon k-ikon--gefahr"
+                                onClick={() => void removeEntry(entry)}
+                                disabled={busy}
+                                aria-label="Aus dem Tag entfernen"
+                                title="Aus dem Tag entfernen"
+                                style={{ marginLeft: 'auto' }}
+                              >
+                                <Trash2 size={15} aria-hidden />
+                              </button>
                             </div>
                           </div>
                         </li>
                       );
                     })}
-                    {isDropDay && dropTarget?.index === entries.length && <div className="mt-1 h-0.5 rounded-full bg-leaf" />}
+                    {isDropDay && dropTarget?.index === entries.length ? <div className="k-falllinie" /> : null}
                   </ul>
                 )}
               </section>
             );
           })}
-          <p className="pb-2 text-center text-[11.5px] text-ink/65">
-            Rezepte lassen sich mit der Maus in der Tageskarte sortieren und in andere Tage ziehen — auf dem Handy mit den Pfeilen.
+          <p style={{ paddingBottom: 6, textAlign: 'center', fontSize: 11.5, color: 'var(--muted)' }}>
+            Gerichte mit der Maus ziehen, um sie zu sortieren oder in einen anderen Tag zu legen.
           </p>
         </div>
       )}
@@ -637,9 +654,6 @@ export function WeekPage({ initialWeek }: { initialWeek?: string } = {}) {
           }}
         />
       )}
-
-
-
     </div>
   );
 }
@@ -699,37 +713,35 @@ function DayPicker({
   };
 
   return (
-    <Modal title={`${WEEKDAYS[dayIndex]} — Rezept hinzufügen`} subtitle="Aus der Sammlung, als Freitext oder neu von der KI" onClose={onClose} wide>
-      <div className="mb-4 flex gap-1 rounded-xl bg-ink/5 p-1 text-sm font-semibold" role="tablist" aria-label="Quelle des Rezepts">
-        {[
-          { id: 'recipe' as const, label: 'Sammlung' },
-          { id: 'text' as const, label: 'Freitext' },
-          { id: 'ai' as const, label: 'KI-Rezept' },
-        ].map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={tab === t.id}
-            tabIndex={tab === t.id ? 0 : -1}
-            onClick={() => setTab(t.id)}
-            onKeyDown={(event) => {
-              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-              event.preventDefault();
-              const ids = ['recipe', 'text', 'ai'] as const;
-              const i = ids.indexOf(tab);
-              setTab(ids[(i + (event.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]);
-            }}
-            className={`min-h-[44px] flex-1 rounded-lg transition ${tab === t.id ? 'bg-surface text-ink shadow-sm' : 'text-ink/70 hover:text-ink'}`}
-          >
-            {t.label}
-          </button>
-        ))}
+    <Modal
+      title={`${WEEKDAYS[dayIndex]} — Rezept hinzufügen`}
+      subtitle="Aus der Sammlung, als Freitext oder neu von der KI"
+      onClose={onClose}
+      wide
+    >
+      <div style={{ marginBottom: 16 }}>
+        <Segment
+          label="Quelle des Rezepts"
+          wert={tab}
+          onChange={setTab}
+          optionen={[
+            { wert: 'recipe', label: 'Sammlung' },
+            { wert: 'text', label: 'Freitext' },
+            { wert: 'ai', label: 'KI-Rezept' },
+          ]}
+        />
       </div>
 
       {tab === 'recipe' && (
-        <div className="space-y-3">
-          <input className="input" placeholder="Rezept suchen …" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <div className="max-h-[45vh] space-y-2 overflow-y-auto">
+        <div style={{ display: 'grid', gap: 12 }}>
+          <input
+            className="k-eingabe"
+            placeholder="Rezept suchen …"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Rezept suchen"
+          />
+          <div style={{ maxHeight: '45vh', overflowY: 'auto', display: 'grid', gap: 8 }}>
             {recipes.length === 0 && (
               <LeerZustand
                 motiv={query ? 'suche' : 'kueche'}
@@ -738,7 +750,7 @@ function DayPicker({
                 text={
                   query
                     ? 'Versuch einen kürzeren Begriff oder leg das Gericht als Freitext direkt in den Plan.'
-                    : 'Im Tab „Rezepte" anlegen oder übernehmen — danach steht es hier mit einem Tipp im Plan.'
+                    : 'Im Bereich Rezepte anlegen oder übernehmen — danach steht es hier mit einem Tipp im Plan.'
                 }
                 aktion={{ label: 'Als Freitext eintragen', onClick: () => setTab('text') }}
               />
@@ -746,19 +758,34 @@ function DayPicker({
             {recipes.map((r) => (
               <button
                 key={r.id}
+                type="button"
                 onClick={() => void run(() => add({ recipeId: r.id }))}
                 disabled={busy}
-                className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl border border-ink/10 px-3 py-2.5 text-left transition hover:border-leaf/40 hover:bg-leaf-soft/30"
+                style={{
+                  display: 'flex',
+                  minHeight: 56,
+                  width: '100%',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  border: '1px solid var(--line)',
+                  background: 'var(--surface)',
+                  color: 'var(--ink)',
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                }}
               >
-                <span>
-                  <span className="block text-sm font-semibold">{r.title}</span>
-                  <span className="text-[11.5px] text-ink/70">
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{r.title}</span>
+                  <span className="k-eintrag__meta">
                     {[r.prepMinutes ? `${r.prepMinutes} min` : '', `${r.servings} Portionen`, r.nutrition?.kcal ? `${Math.round(r.nutrition.kcal)} kcal` : '']
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
                 </span>
-                <Plus className="h-4 w-4 text-leaf" />
+                <Plus size={16} style={{ color: 'var(--accent)', flex: '0 0 auto' }} aria-hidden />
               </button>
             ))}
           </div>
@@ -766,40 +793,40 @@ function DayPicker({
       )}
 
       {tab === 'text' && (
-        <div className="space-y-3">
-          <div>
-            <label className="label">Was gibt es?</label>
+        <div style={{ display: 'grid', gap: 12 }}>
+          <label style={{ display: 'grid', gap: 6 }}>
+            <span className="k-label">Was gibt es?</span>
             <input
-              className="input"
+              className="k-eingabe"
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
               placeholder="z. B. Pizza vom Italiener, Reste vom Vortag"
             />
-          </div>
-          <button
-            className="btn btn-primary w-full"
+          </label>
+          <Knopf
+            variante="voll"
             onClick={() => void run(async () => add({ customTitle: customTitle.trim() }))}
             disabled={busy || !customTitle.trim()}
           >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Eintragen
-          </button>
+            {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null} Eintragen
+          </Knopf>
         </div>
       )}
 
       {tab === 'ai' && (
-        <div className="space-y-3">
-          <div>
-            <label className="label">Idee für diesen Tag</label>
+        <div style={{ display: 'grid', gap: 12 }}>
+          <label style={{ display: 'grid', gap: 6 }}>
+            <span className="k-label">Idee für diesen Tag</span>
             <textarea
-              className="textarea"
+              className="k-eingabe"
               rows={3}
               value={idea}
               onChange={(e) => setIdea(e.target.value)}
               placeholder="z. B. etwas Schnelles mit Kürbis, vegetarisch, max. 30 Minuten"
             />
-          </div>
-          <button
-            className="btn btn-primary w-full"
+          </label>
+          <Knopf
+            variante="voll"
             onClick={() =>
               void run(async () => {
                 const data = await api<{ recipe: Recipe }>('/ai/recipe', {
@@ -811,14 +838,20 @@ function DayPicker({
             }
             disabled={busy || idea.trim().length < 3}
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={15} aria-hidden />}
             {busy ? 'Rezept wird geschrieben …' : 'Rezept erzeugen und einplanen'}
-          </button>
-          <p className="text-[11px] text-ink/60">Das Rezept landet zusätzlich in deinen Favoriten.</p>
+          </Knopf>
+          <p style={{ margin: 0, fontSize: 11.5, color: 'var(--muted)' }}>
+            Das Rezept landet zusätzlich in deinen Favoriten.
+          </p>
         </div>
       )}
 
-      {error && <p className="mt-3 rounded-xl bg-danger-soft px-3 py-2 text-sm font-medium text-danger">{error}</p>}
+      {error ? (
+        <p className="k-fehler" style={{ marginTop: 12 }} role="alert">
+          {error}
+        </p>
+      ) : null}
     </Modal>
   );
 }

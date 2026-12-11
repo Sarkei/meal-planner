@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Farben der Widgets, hell (Tag): Papierton als Fläche, Rote Bete als
+    Handlung, Pflaumenschwarz als Schrift. Dunkel steht in values-night.
+
+    Alles hier ist aus src/styles/koch.css abgeleitet, damit Widget und App
+    gleich aussehen: Fläche, Schrift, Nebenschrift und Akzent.
+-->
+<resources>
+    <color name="widget_flaeche">#FFFFFF</color>
+    <color name="widget_flaeche_oben">#FFFFFF</color>
+    <color name="widget_flaeche_unten">#FBF5F2</color>
+    <color name="widget_linie">#1AEDDCDA</color>
+
+    <color name="widget_tinte">#1B1015</color>
+    <color name="widget_zweit">#5F4C56</color>
+    <color name="widget_leise">#857077</color>
+    <color name="widget_spur">#1F1B1015</color>
+
+    <color name="widget_glut">#A81D55</color>
+    <color name="widget_glut_hell">#C8762F</color>
+    <color name="widget_glut_text">#A81D55</color>
+
+    <color name="widget_auf_akzent">#FFFFFF</color>
+
+    <color name="widget_knopf_leise">#F4EAE7</color>
+    <color name="widget_knopf_leise_text">#1B1015</color>
+
+    <color name="widget_konfig_grund">#FBF5F2</color>
+</resources>

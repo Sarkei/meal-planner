@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Farben der Widgets, dunkel (Nacht): Pflaumenschwarz als Fläche, Rote Bete
+    als Handlung. Die Fläche liegt bewusst über dem Grund (#100A0E), damit die
+    Karte auf dunklem Wallpaper als Karte erkennbar bleibt.
+-->
+<resources>
+    <color name="widget_flaeche">#171016</color>
+    <color name="widget_flaeche_oben">#20161D</color>
+    <color name="widget_flaeche_unten">#171016</color>
+    <color name="widget_linie">#2A1E26</color>
+
+    <color name="widget_tinte">#F6EEF2</color>
+    <color name="widget_zweit">#B9A7B1</color>
+    <color name="widget_leise">#8B7883</color>
+    <color name="widget_spur">#33B9A7B1</color>
+
+    <color name="widget_glut">#FF6B9D</color>
+    <color name="widget_glut_hell">#FFB066</color>
+    <color name="widget_glut_text">#FFC9DA</color>
+
+    <color name="widget_auf_akzent">#2B0713</color>
+
+    <color name="widget_knopf_leise">#20161D</color>
+    <color name="widget_knopf_leise_text">#F6EEF2</color>
+
+    <color name="widget_konfig_grund">#100A0E</color>
+</resources>

@@ -1,0 +1,5 @@
+<paths>
+    <!-- Geladene APK, die an den System-Installer übergeben wird. -->
+    <cache-path path="update/" name="update" />
+    <files-path path="twa_splash/" name="twa_splash" />
+</paths>

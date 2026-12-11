@@ -121,7 +121,7 @@ export async function prefetchBereiche(householdId?: string | null): Promise<voi
   const pfade = [
     '/recipes/facets',
     '/recipes?limit=60',
-    '/settings',
+    '/auth/settings',
     householdId ? `/households/${householdId}/preferences` : null,
     householdId ? `/plans/${householdId}/${montag}` : null,
     householdId ? `/shopping/${householdId}/${montag}` : null,

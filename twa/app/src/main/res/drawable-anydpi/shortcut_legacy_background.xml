@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Hintergrund eines Verknüpfungs-Symbols (Legacy-Shortcuts). Liegt hier, weil
+    bubblewrap ihn an dieser Stelle ablegt; die App führt derzeit keine
+    Shortcuts (twa-manifest.json: "shortcuts": []), deshalb ist die Datei
+    unbenutzt. Eigene Farbe statt @color, damit sie nicht von colors.xml
+    abhängt — diese Datei gehört dem Symbol-Thema.
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:inset="2dp">
+    <aapt:attr name="android:drawable">
+        <shape android:shape="oval">
+            <solid android:color="#FBF5F2" />
+            <size android:width="44dp" android:height="44dp" />
+        </shape>
+    </aapt:attr>
+</inset>

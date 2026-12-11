@@ -19,13 +19,24 @@ import { foodRouter } from './food';
 import { eventsRouter } from './events';
 import { pushRouter } from './push-route';
 import { benachrichtigungsRouter } from './benachrichtigungen';
+import { widgetRouter } from './widget-route';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
 app.disable('x-powered-by');
+// Hinter dem Cloudflare-Tunnel: echte Client-IP für Drosselung und Fehlversuchszähler
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '2mb' }));
 app.use(attachUserFromToken);
+
+const APP_VERSION = process.env.APP_VERSION?.trim() || '2.0.0';
+const GIT_SHA = process.env.GIT_SHA?.trim() || null;
+
+/* Welche Fassung läuft — Web und APK vergleichen sich damit. */
+app.get('/api/version', (_req, res) => {
+  res.json({ version: APP_VERSION, sha: GIT_SHA });
+});
 
 app.get('/api/health', async (_req, res) => {
   const started = Date.now();
@@ -67,6 +78,9 @@ app.use(
   attachUserFromToken,
   benachrichtigungsRouter(pool as never, (req) => (req as { userId?: number }).userId ?? null),
 );
+
+/* Android-Widgets: Code-Kopplung, Geräte, Heute und Einkauf. */
+app.use('/api/widget', widgetRouter);
 
 app.use('/api/households', requireAuth, householdsRouter);
 app.use('/api/recipes', requireAuth, recipesRouter);

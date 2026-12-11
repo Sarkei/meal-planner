@@ -1,0 +1,155 @@
+/*
+ * App-Modul der Meal-Planner-App: Trusted Web Activity plus eigene native
+ * Fläche (zwei Widgets, Kopplungs-Fenster, Update-Weg).
+ *
+ * Die Werte in `twaManifest` setzen die Ressourcen, die die TWA von
+ * androidbrowserhelper erwartet (Start-URL, Statusleistenfarbe, Manifest-URL).
+ * Die Fassung wird in der CI aus dem Tag überschrieben.
+ */
+
+import groovy.xml.MarkupBuilder
+
+plugins {
+    id 'com.android.application'
+}
+
+def twaManifest = [
+    applicationId: 'com.sarkei.meals',
+    hostName: 'meals.nas-timgreen.com', // Die Domain, die in der TWA geöffnet wird.
+    launchUrl: '/', // Startpfad, relativ zur Domain.
+    name: 'Mealplanner', // Name der Anwendung.
+    launcherName: 'Meal', // Name unter dem Symbol auf dem Homescreen.
+    themeColor: '#100A0E', // Statusleiste, dunkel ist hier der Standard.
+    themeColorDark: '#100A0E',
+    navigationColor: '#100A0E',
+    navigationColorDark: '#100A0E',
+    navigationDividerColor: '#2A1E26',
+    navigationDividerColorDark: '#2A1E26',
+    backgroundColor: '#100A0E', // Grund des Startbildschirms.
+    enableNotifications: true,
+    shortcuts: [],
+    splashScreenFadeOutDuration: 300,
+    generatorApp: 'bubblewrap-cli',
+    fallbackType: 'customtabs',
+    enableSiteSettingsShortcut: 'true',
+    orientation: 'portrait-primary',
+]
+
+android {
+    compileSdkVersion 36
+    namespace "com.sarkei.meals"
+    defaultConfig {
+        applicationId "com.sarkei.meals"
+        minSdkVersion 24
+        targetSdkVersion 36
+        versionCode 20000
+        versionName "2.0.0"
+
+        resValue "string", "appName", twaManifest.name
+        resValue "string", "launcherName", twaManifest.launcherName
+
+        def launchUrl = "https://" + twaManifest.hostName + twaManifest.launchUrl
+        resValue "string", "launchUrl", launchUrl
+
+        resValue "string", "webManifestUrl", 'https://' + twaManifest.hostName + '/manifest.webmanifest'
+        resValue "string", "fullScopeUrl", 'https://' + twaManifest.hostName + '/'
+
+        resValue "string", "hostName", twaManifest.hostName
+
+        // Statusleiste, Navigationsleiste und Startbildschirm. Diese Werte
+        // dürfen NICHT zusätzlich in res/values/colors.xml stehen — Android
+        // bricht den Bau bei doppelten Farbnamen ab.
+        resValue "color", "colorPrimary", twaManifest.themeColor
+        resValue "color", "colorPrimaryDark", twaManifest.themeColorDark
+        resValue "color", "navigationColor", twaManifest.navigationColor
+        resValue "color", "navigationColorDark", twaManifest.navigationColorDark
+        resValue "color", "navigationDividerColor", twaManifest.navigationDividerColor
+        resValue "color", "navigationDividerColorDark", twaManifest.navigationDividerColorDark
+        resValue "color", "backgroundColor", twaManifest.backgroundColor
+
+        // Autorität des FileProviders: übergibt die geladene APK an den Installer.
+        resValue "string", "providerAuthority", twaManifest.applicationId + '.fileprovider'
+
+        resValue "bool", "enableNotification", twaManifest.enableNotifications.toString()
+
+        twaManifest.shortcuts.eachWithIndex { shortcut, index ->
+            resValue "string", "shortcut_name_$index", "$shortcut.name"
+            resValue "string", "shortcut_short_name_$index", "$shortcut.short_name"
+        }
+
+        resValue "integer", "splashScreenFadeOutDuration", twaManifest.splashScreenFadeOutDuration.toString()
+        resValue "string", "generatorApp", twaManifest.generatorApp
+        resValue "string", "fallbackType", twaManifest.fallbackType
+        resValue "bool", "enableSiteSettingsShortcut", twaManifest.enableSiteSettingsShortcut
+        resValue "string", "orientation", twaManifest.orientation
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+        }
+        debug {
+            /*
+             * Eigene Paketkennung für Probe-Bauten: so lässt sich ein Test-APK
+             * neben der installierten App betreiben, ohne deren Kopplung und
+             * Widgets zu verlieren (verschiedene Signatur = kein Update).
+             */
+            applicationIdSuffix ".probe"
+            /* Der FileProvider-Name ist global vergeben — ohne eigenen Namen
+               verweigert Android die Installation neben der echten App. */
+            resValue "string", "providerAuthority", "com.sarkei.meals.probe.fileprovider"
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint {
+        checkReleaseBuilds false
+    }
+}
+
+task generateShorcutsFile {
+    assert twaManifest.shortcuts.size() < 5, "You can have at most 4 shortcuts."
+    twaManifest.shortcuts.eachWithIndex { s, i ->
+        assert s.name != null, 'Missing `name` in shortcut #' + i
+        assert s.short_name != null, 'Missing `short_name` in shortcut #' + i
+        assert s.url != null, 'Missing `icon` in shortcut #' + i
+        assert s.icon != null, 'Missing `url` in shortcut #' + i
+    }
+
+    def shortcutsFile = new File("$projectDir/src/main/res/xml", "shortcuts.xml")
+
+    def xmlWriter = new StringWriter()
+    def xmlMarkup = new MarkupBuilder(new IndentPrinter(xmlWriter, "    ", true))
+
+    xmlMarkup
+        .'shortcuts'('xmlns:android': 'http://schemas.android.com/apk/res/android') {
+            twaManifest.shortcuts.eachWithIndex { s, i ->
+                'shortcut'(
+                        'android:shortcutId': 'shortcut' + i,
+                        'android:enabled': 'true',
+                        'android:icon': '@drawable/' + s.icon,
+                        'android:shortcutShortLabel': '@string/shortcut_short_name_' + i,
+                        'android:shortcutLongLabel': '@string/shortcut_name_' + i) {
+                    'intent'(
+                            'android:action': 'android.intent.action.MAIN',
+                            'android:targetPackage': twaManifest.applicationId,
+                            'android:targetClass': twaManifest.applicationId + '.LauncherActivity',
+                            'android:data': s.url)
+                    'categories'('android:name': 'android.intent.category.LAUNCHER')
+                }
+            }
+        }
+    shortcutsFile.text = xmlWriter.toString() + '\n'
+}
+
+preBuild.dependsOn(generateShorcutsFile)
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+
+    // FileProvider für die Update-APK und die Fenster-Ränder ab Android 15.
+    implementation 'androidx.core:core:1.13.1'
+}

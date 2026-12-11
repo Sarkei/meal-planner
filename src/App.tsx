@@ -1,16 +1,32 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from './lib/auth';
 import { prefetchBereiche } from './lib/api';
-import { AuthPage } from './pages/AuthPage';
-import { WeekPage } from './pages/WeekPage';
-import { RecipesPage } from './pages/RecipesPage';
-import { RecipeDetailPage } from './pages/RecipeDetailPage';
-import { HouseholdPage } from './pages/HouseholdPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { ShoppingPage } from './pages/ShoppingPage';
-import { ChatPage } from './pages/ChatPage';
-import { ResetPasswordPage } from './pages/ResetPasswordPage';
-import { CookingPot } from 'lucide-react';
+import { lazy, Suspense } from 'react';
+
+/*
+ * Jede Seite in einem eigenen Bündel: der Erstaufruf lädt nur Rahmen und Woche.
+ * Die übrigen Bereiche kommen beim ersten Wechsel nach.
+ */
+const WeekPage = lazy(() => import('./pages/WeekPage').then((m) => ({ default: m.WeekPage })));
+const RecipesPage = lazy(() => import('./pages/RecipesPage').then((m) => ({ default: m.RecipesPage })));
+const RecipeDetailPage = lazy(() =>
+  import('./pages/RecipeDetailPage').then((m) => ({ default: m.RecipeDetailPage })),
+);
+const HouseholdPage = lazy(() =>
+  import('./pages/HouseholdPage').then((m) => ({ default: m.HouseholdPage })),
+);
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+);
+const ShoppingPage = lazy(() =>
+  import('./pages/ShoppingPage').then((m) => ({ default: m.ShoppingPage })),
+);
+const ChatPage = lazy(() => import('./pages/ChatPage').then((m) => ({ default: m.ChatPage })));
+const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
+const ResetPasswordPage = lazy(() =>
+  import('./pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
+);
+import { BookOpenText, CalendarDays, CookingPot, MessagesSquare, ShoppingBasket, UserRound, Users } from 'lucide-react';
 import { AppShell } from './components/AppShell';
 
 export type Route = { name: string; id?: string; params: URLSearchParams };
@@ -47,12 +63,12 @@ function useRoute(): Route {
  * dann die Rezepte, der Assistent, der Haushalt und zuletzt die Einstellungen.
  */
 const NAV = [
-  { id: 'week', label: 'Woche' },
-  { id: 'shopping', label: 'Einkauf' },
-  { id: 'recipes', label: 'Rezepte' },
-  { id: 'chat', label: 'Assistent' },
-  { id: 'household', label: 'Haushalt' },
-  { id: 'settings', label: 'Profil' },
+  { id: 'week', label: 'Woche', icon: <CalendarDays size={18} aria-hidden /> },
+  { id: 'shopping', label: 'Einkauf', icon: <ShoppingBasket size={18} aria-hidden /> },
+  { id: 'recipes', label: 'Rezepte', icon: <BookOpenText size={18} aria-hidden /> },
+  { id: 'chat', label: 'Assistent', icon: <MessagesSquare size={18} aria-hidden /> },
+  { id: 'household', label: 'Haushalt', icon: <Users size={18} aria-hidden /> },
+  { id: 'settings', label: 'Profil', icon: <UserRound size={18} aria-hidden /> },
 ];
 
 export function App() {
@@ -72,22 +88,30 @@ export function App() {
 
   if (route.name === 'reset') {
     const token = route.params.get('token') ?? '';
-    return <ResetPasswordPage token={token} />;
+    return (
+      <Suspense fallback={null}>
+        <ResetPasswordPage token={token} />
+      </Suspense>
+    );
   }
 
   if (loading) {
     return (
-      <div className="app flex min-h-screen items-center justify-center">
-        <div className="app-container flex items-center justify-center">
-          <div className="flex items-center gap-3 text-sm font-medium text-muted">
-            <CookingPot className="h-5 w-5 animate-pulse" /> Wird geladen …
-          </div>
+      <div className="k-seite" style={{ display: 'grid', placeItems: 'center', minHeight: '60vh' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: 'var(--muted)', fontSize: 14 }}>
+          <CookingPot size={18} className="animate-pulse" aria-hidden /> Wird geladen …
         </div>
       </div>
     );
   }
 
-  if (!user) return <AuthPage />;
+  if (!user) {
+    return (
+      <Suspense fallback={null}>
+        <AuthPage />
+      </Suspense>
+    );
+  }
 
   const page = (() => {
     switch (route.name) {
@@ -113,7 +137,8 @@ export function App() {
   const householdSelect =
     households.length > 1 ? (
       <select
-        className="select max-w-[220px]"
+        className="k-eingabe"
+        style={{ width: 'auto', maxWidth: 190, minHeight: 38, padding: '0 10px', fontSize: 13 }}
         value={activeHousehold?.id ?? ''}
         onChange={(e) => selectHousehold(e.target.value)}
         aria-label="Haushalt wählen"
@@ -126,17 +151,11 @@ export function App() {
       </select>
     ) : null;
 
-  const logoutButton = (
-    <button className="btn btn-ghost btn-sm text-xs" onClick={logout}>
-      Abmelden
-    </button>
-  );
-
   return (
     <AppShell
       name="Meal Planner"
       subtitle={activeLabel}
-      mark={<CookingPot className="h-5 w-5" aria-hidden />}
+      mark={<CookingPot size={19} aria-hidden />}
       items={NAV}
       active={activeId}
       onNavigate={navigate}
@@ -146,31 +165,33 @@ export function App() {
         applyTheme(next);
         setIsDark(next === 'dark');
       }}
-      actions={
-        <div className="hidden items-center gap-2 md:flex">
-          {householdSelect}
-          {logoutButton}
-        </div>
-      }
-      mobileExtra={
-        <div className="flex flex-col gap-2">
-          {householdSelect}
-          <button className="btn btn-ghost justify-start" onClick={logout}>
+      actions={householdSelect}
+      konto={
+        <>
+          <div className="k-schiene__konto">
+            {user.displayName}
+            {activeHousehold ? ` · ${activeHousehold.name}` : ''}
+          </div>
+          <button type="button" className="k-knopf k-knopf--klein" onClick={logout}>
             Abmelden
           </button>
-        </div>
+        </>
       }
-      footer={
-        <div className="app-container flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <span>
-            Meal Planner · {user.displayName}
-            {activeHousehold ? ` · ${activeHousehold.name}` : ''}
-          </span>
-          <span>Gemeinsam planen, besser essen.</span>
-        </div>
-      }
+      footer={`Meal Planner · ${user.displayName}${activeHousehold ? ` · ${activeHousehold.name}` : ''}`}
     >
-      <div className="app-container pb-16 pt-6">{page}</div>
+      <div className="k-seite" style={{ paddingTop: 22, paddingBottom: 24 }}>
+        <Suspense
+          fallback={
+            <div style={{ display: 'grid', gap: 12 }} aria-busy="true" aria-label="Bereich wird geladen">
+              <div className="k-skelett" style={{ height: 140, borderRadius: 22 }} />
+              <div className="k-skelett" style={{ height: 96, borderRadius: 16 }} />
+              <div className="k-skelett" style={{ height: 96, borderRadius: 16 }} />
+            </div>
+          }
+        >
+          {page}
+        </Suspense>
+      </div>
     </AppShell>
   );
 }

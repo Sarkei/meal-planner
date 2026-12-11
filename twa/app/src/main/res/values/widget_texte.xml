@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Texte der Widgets und des Kopplungs-Fensters. Eigene Datei, damit ein
+    erneutes Erzeugen der bubblewrap-Dateien sie nicht überschreibt.
+-->
+<resources>
+    <!-- Auswahl im Launcher -->
+    <string name="widget_heute_name">Heute</string>
+    <string name="widget_heute_beschreibung">Die nächste Mahlzeit heute mit Slot und Uhrzeit</string>
+    <string name="widget_einkauf_name">Einkauf</string>
+    <string name="widget_einkauf_beschreibung">Offene Positionen der laufenden Woche</string>
+
+    <!-- Etiketten und Zeilen -->
+    <string name="widget_heute_kicker">HEUTE</string>
+    <string name="widget_einkauf_kicker">EINKAUF</string>
+    <string name="widget_platzhalter">–</string>
+    <string name="widget_keine_mahlzeit">Nichts geplant</string>
+    <string name="widget_mahlzeit_planen">Tippen zum Planen</string>
+    <string name="widget_einkauf_fertig">Alles im Korb</string>
+    <string name="widget_einkauf_fuellen">Tippen zum Füllen</string>
+    <string name="widget_nicht_gekoppelt">Nicht gekoppelt</string>
+    <string name="widget_tippen_verbinden">Tippen zum Verbinden</string>
+    <!-- „Abend · 18:30" unter dem Namen -->
+    <string name="widget_slot_zeit">%1$s · %2$s</string>
+    <!-- „Abend · 18:30 · 25 Min" -->
+    <string name="widget_slot_zeit_dauer">%1$s · %2$s · %3$d Min</string>
+    <!-- Rechts oben: wie viele Mahlzeiten heute schon dran waren -->
+    <string name="widget_heute_zaehler">%1$d von %2$d</string>
+    <!-- Rechts unten im Einkauf: die ersten offenen Posten -->
+    <string name="widget_einkauf_mehr">%1$s +%2$d</string>
+    <!-- Die große Zahl im Einkauf, daneben die Gesamtzahl -->
+    <string name="widget_von_gesamt">von %1$d</string>
+    <string name="widget_einkauf_woche">Woche %1$s</string>
+
+    <!-- Kopplungs-Fenster -->
+    <string name="widget_konfig_titel">Widget verbinden</string>
+    <string name="widget_konfig_erklaerung">Die Widgets laufen ohne geöffnete App. Dafür brauchen sie einen Code aus der App: Profil → Android-Widgets → Code erzeugen. Der Code gilt 15 Minuten.</string>
+    <string name="widget_konfig_code_etikett">KOPPLUNGSCODE</string>
+    <string name="widget_konfig_code_feld">6 Ziffern</string>
+    <string name="widget_konfig_verbinden">Verbinden</string>
+    <string name="widget_konfig_fertig">Fertig</string>
+    <string name="widget_konfig_trennen">Trennen</string>
+    <string name="widget_konfig_verbunden">Verbunden als %1$s</string>
+    <string name="widget_konfig_code_falsch">Code unbekannt oder abgelaufen. In der App neu erzeugen.</string>
+    <string name="widget_konfig_netz_fehler">Keine Verbindung zum Server.</string>
+</resources>

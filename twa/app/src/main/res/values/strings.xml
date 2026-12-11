@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Grundtexte der Trusted Web Activity. Der Asset-Link bestätigt Android, dass
+    die App zu dieser Domain gehört — ohne ihn öffnet ein Tipp auf einen Link
+    den Browser statt der App.
+-->
+<resources>
+  <string name="assetStatements">
+    [{
+        \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+        \"target\": {
+            \"namespace\": \"web\",
+            \"site\": \"https://meals.nas-timgreen.com\"
+        }
+    }]
+  </string>
+</resources>
