@@ -9,7 +9,8 @@
     "build:server": "esbuild server/index.ts --bundle --packages=external --platform=node --format=esm --outfile=server.js",
     "build:all": "npm run build && npm run build:server",
     "start": "node server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test:plan": "tsx scripts/plan-qualitaet-selbsttest.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

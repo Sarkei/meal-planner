@@ -13,8 +13,10 @@ import {
   slotSchema,
   weekPlanSchema,
   type Slot,
+  type WeekPlanAi,
 } from './recipeSchema';
 import { loadPlan } from './plans';
+import { pruefeWoche, abwechslungsHinweis } from './planQualitaet';
 import { loadHouseholdPreferences, loadSettings } from './auth';
 import { loadHouseholdPreferences as loadHouseholdRaw } from './householdPrefs';
 import { broadcast } from './events';
@@ -589,14 +591,33 @@ export async function planWeekForUser(
       ? `Nur diese Wochentage planen: ${allowedDays.map((d) => WEEK_DAYS[d]).join(', ')}`
       : '',
   ].filter(Boolean);
-  // Abwechslung: was in den letzten drei Wochen schon gekocht wurde, nicht wiederholen
+  /*
+   * Abwechslung: was in den letzten drei Wochen tatsächlich auf dem Plan stand.
+   *
+   * Vorher kam die Liste aus `recipes.created_at` — also aus dem Alter des
+   * Rezepts. Ein Gericht, das vor zwei Monaten angelegt und letzte Woche
+   * gekocht wurde, fehlte damit; ein gerade importiertes, nie gekochtes Rezept
+   * stand drin. Jetzt zählen die Plan-Einträge, ergänzt um frisch angelegte
+   * Rezepte (falls der Plan noch leer ist).
+   */
   const recent = await pool.query<{ title: string }>(
-    `SELECT title FROM recipes
+    `SELECT DISTINCT COALESCE(r.title, e.custom_title) AS title
+       FROM plan_entries e
+       JOIN meal_plans p ON p.id = e.plan_id
+       LEFT JOIN recipes r ON r.id = e.recipe_id
+      WHERE p.household_id = $1 AND p.week_start >= (current_date - 21)
+        AND COALESCE(r.title, e.custom_title) IS NOT NULL
+      UNION
+     SELECT title FROM recipes
       WHERE household_id = $1 AND created_at > now() - interval '21 days'
-      ORDER BY created_at DESC LIMIT 40`,
+      ORDER BY 1 LIMIT 40`,
     [body.householdId],
   );
-  const recentTitles = [...new Set(recent.rows.map((r) => r.title.trim()).filter(Boolean))].slice(0, 20);
+  const recentTitles = [...new Set(recent.rows.map((r) => r.title.trim()).filter(Boolean))].slice(0, 24);
+
+  /* Aus der echten Historie abgeleitete Ansage („zuletzt oft Nudeln"). */
+  const abwechslung = abwechslungsHinweis(recentTitles);
+  if (abwechslung) constraintParts.push(abwechslung);
   const motto = WEEK_MOTTOS[Math.floor(Math.random() * WEEK_MOTTOS.length)];
 
   const existing = await loadPlan(body.householdId!, weekStart);
@@ -617,7 +638,55 @@ export async function planWeekForUser(
       motto,
     });
     // Höhere Temperatur: sonst liefert das Modell Woche für Woche dieselben Gerichte
-    const plan = await generateValidated(prompt, weekPlanSchema, 3, 240_000, 0.9);
+    const roh = (await generateValidated(prompt, weekPlanSchema, 3, 240_000, 0.9)) as unknown as WeekPlanAi;
+
+    /*
+     * Zweite Instanz: Dubletten, Allergene, Zeitlimits.
+     *
+     * `generateValidated` prüft nur die Form. Ob zwei Gerichte dasselbe sind
+     * oder ein Allergen in den Zutaten steckt, weiß nur diese Prüfung. Bei
+     * Verstößen gibt es genau einen Korrekturversuch mit der Fehlerliste; wird
+     * er nicht besser, fliegen die betroffenen Mahlzeiten raus.
+     */
+    const vorgaben = {
+      recentTitles,
+      meiden: [...allergies, ...dislikes],
+      maxMinutes: maxMinutes.length ? Math.min(...maxMinutes) : null,
+      slots,
+      allowedDays,
+    };
+    let plan = roh;
+    let pruefung = pruefeWoche(roh, vorgaben);
+    if (pruefung.entfernt > 0 || pruefung.probleme.length > 0) {
+      const korrektur = `${prompt}
+
+DEIN LETZTER PLAN HAT FEHLER:
+${pruefung.probleme.map((p) => `- ${p}`).join('\n')}
+
+Plane die betroffenen Mahlzeiten neu. Kein Gericht doppelt, keine Zutat aus
+der Meiden-Liste, Zeitlimits einhalten. Antworte mit dem vollständigen JSON.
+`;
+      try {
+        const zweiter = (await generateValidated(korrektur, weekPlanSchema, 2, 240_000, 0.7)) as unknown as WeekPlanAi;
+        const zweite = pruefeWoche(zweiter, vorgaben);
+        /* Nur übernehmen, wenn es wirklich besser ist. */
+        if (zweite.entfernt < pruefung.entfernt) {
+          plan = zweite.plan;
+          pruefung = zweite;
+        }
+      } catch {
+        /* Korrektur fehlgeschlagen: der bereinigte erste Plan bleibt. */
+      }
+    }
+    plan = pruefung.plan;
+    if (pruefung.entfernt > 0) {
+      plan = {
+        ...plan,
+        notes: [plan.notes, `Hinweis: ${pruefung.entfernt} Mahlzeit(en) wurden wegen Regeln entfernt — bitte im Plan prüfen.`]
+          .filter(Boolean)
+          .join(' '),
+      };
+    }
 
     if (body.mode !== 'fill') {
       // Ersetzen heißt: die ganze Woche wird neu geschrieben. Auch Einträge, die auf vorhandene
