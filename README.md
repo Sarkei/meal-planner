@@ -1,12 +1,27 @@
 # Meal Planner
 
-Eigenständige Web-App für gemeinsame Essensplanung: Konten, Haushalte, Wochenpläne und eine
-**gemeinsame Rezeptsammlung aller Nutzer** — durchsuchbar, bewertbar, mit Favoriten und einem
-KI-Assistenten, der einzelne Rezepte oder eine ganze Woche plant.
-Läuft self-hosted als Docker-Stack (Postgres + Node), KI über DeepSeek.
+**Gemeinsame Essensplanung, die satt macht statt Diskussionen.** Rezeptsammlung für den ganzen
+Haushalt, Wochenplan per Drag & Drop — und ein KI-Assistent, der aus den Vorgaben aller
+Mitglieder (Allergien, Küchen, Zeit, Kalorien) eine Woche baut und die Einkaufsliste daraus
+ableitet. Selbst gehostet: Rezepte und Pläne bleiben auf dem eigenen NAS.
 
-Zwei Grundsätze: **jede Person sieht jedes Rezept**, und **Rezepte werden nie gelöscht** —
-„Löschen" archiviert nur, die Datenbank wächst also immer weiter.
+| Rezepte | Wochenplan am Handy |
+| --- | --- |
+| ![Rezepte](docs/bilder/rezepte-desktop-hell.png) | ![Wochenplan](docs/bilder/wochenplan-mobil-hell.png) |
+
+## Was es löst
+
+Wer für mehrere Personen kocht, sammelt Rezepte in Chats, Zetteln und Screenshots. Diese App
+bündelt Sammlung, Planung und Einkauf an einer Stelle — und hält fest, was niemand essen darf
+oder mag, damit der Plan nicht an einer Allergie scheitert.
+
+## Funktionen
+
+| | |
+| --- | --- |
+| ![Einkauf](docs/bilder/einkauf-mobil-dunkel.png) | **Einkauf** — aus dem Plan abgeleitet, nach Zutaten gruppiert, Mengen über Einheiten hinweg korrekt summiert, Positionen abhakbar. |
+| ![Wochenplan dunkel](docs/bilder/wochenplan-desktop-dunkel.png) | **Wochenplan** — eine Woche, sieben Tage, Mahlzeiten mit einem Griff getauscht; Echtzeit-Synchronisation zwischen den Geräten des Haushalts. |
+| ![Rezepte](docs/bilder/rezepte-desktop-hell.png) | **Rezeptsammlung** — Suche über Titel, Zutat und Autor, Favoriten, Bewertungen, „Chefkoch"-Import. Rezepte werden nie gelöscht, nur archiviert. |
 
 ## Funktionen
 
@@ -183,6 +198,22 @@ npm run dev               # tsx watch, Vite proxyt /api auf :3000
 npm run lint              # tsc --noEmit
 npm run build && npm run build:server
 ```
+
+## Deploy auf den eigenen Server
+
+Die Produktion liegt getrennt vom Git-Checkout (`/volume1/docker/compose_files/mealplanner`).
+`scripts/deploy.sh` baut das Image aus dem Repo, sichert den Vorstand als
+`mealplanner-app:rollback-<datum>-<sha>` und startet den Container im Compose-Verzeichnis:
+
+```bash
+./scripts/deploy.sh
+```
+
+### Bilder neu erzeugen
+
+`scripts/shot-config.json` beschreibt Ansichten und Themes (Demo-Zugang über
+`demo-mealplanner.nas-timgreen.com`, weil die reguläre Instanz die Demo absichtlich nicht anbietet);
+das Skript liegt im Agenten-Stack (`tools/shots.cjs`, Playwright-Container).
 
 ## Konfiguration
 
