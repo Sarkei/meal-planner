@@ -23,7 +23,7 @@ oder mag, damit der Plan nicht an einer Allergie scheitert.
 | ![Wochenplan dunkel](docs/bilder/wochenplan-desktop-dunkel.png) | **Wochenplan** — eine Woche, sieben Tage, Mahlzeiten mit einem Griff getauscht; Echtzeit-Synchronisation zwischen den Geräten des Haushalts. |
 | ![Rezepte](docs/bilder/rezepte-desktop-hell.png) | **Rezeptsammlung** — Suche über Titel, Zutat und Autor, Favoriten, Bewertungen, „Chefkoch"-Import. Rezepte werden nie gelöscht, nur archiviert. |
 
-## Funktionen
+## Im Detail
 
 **Konten**
 - Registrierung mit E-Mail und Passwort (bcrypt, Kostenfaktor 12), Login per JWT (30 Tage).
