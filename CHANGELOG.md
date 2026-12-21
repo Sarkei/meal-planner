@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [2.1.0] — 21.12.2026
+
+### Geändert
+- **Hell ist der Startzustand** für neue Nutzer, dunkel bleibt über die Einstellungen wählbar
+  (Design-Regel von Tim, einheitlich über alle Apps; vorher dunkel als Standard).
+  Die bewusste Wahl „System folgen“ bleibt erhalten, nur der leere Speicher bedeutet jetzt hell.
+- Deployment zieht nach: Der Font-Subset-Fix (griechische Zeichen wieder im Schnitt,
+  125 KB statt 352 KB) ist jetzt live.
+
 ## [2.0.0] — 11.12.2026
 
 Rework in einem Durchgang: neue Gestaltung, Symbole aus einer Quelle, Widgets,

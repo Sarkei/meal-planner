@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [activeId, setActiveId] = useState<string | null>(localStorage.getItem(ACTIVE_KEY));
   const [settings, setSettings] = useState<UserSettings>(() => {
     const stored = localStorage.getItem(THEME_KEY) as UserSettings['theme'] | null;
-    return { ...DEFAULT_SETTINGS, theme: stored ?? 'dark' };
+    return { ...DEFAULT_SETTINGS, theme: stored ?? 'light' };
   });
   const [loading, setLoading] = useState(true);
 
@@ -118,6 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const applyTheme = useCallback((theme: UserSettings['theme']) => {
+
     setSettings((prev) => ({ ...prev, theme }));
     applyThemeToDom(theme);
   }, []);
